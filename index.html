@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HorseRacing v6.2 — 2 Dec 2026 · Upset Radar</title>
+<title>HorseRacing v6.2 — 2 Dec 2026 · Upset Radar (fixed)</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1527,7 +1527,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 
       <div class="help-block">
       <h3>Consensus Edge (v6.1 — pool-tuned)</h3>
-      <p>Tuned on the 597-race pool (63 cards). <b>Upset radar</b> flags a short favourite/pick when the chance gap is under 20 points (pool: about 1-in-4), and names chance #2/#3 at 5-1+ as live when the leader is not clear. Win bets use one pipeline, not parallel rules. The candidate is always the board's <b>chance #1</b>. It must clear: readable race, gap ≥ 20 pts over #2, case tally ≥ +1, rank-score in the top 2–3, clean pre-bet checks, AI(2) agreement when loaded, and morning line not under 6-5. A figure favourite that also clears consensus can be <b>DEFINITIVE</b>; consensus alone is a <b>SOLID</b> pick. Without consensus there is no STRONG bet. Extra bets (CLEAR 30-pt gap, BOTH engines, allowance) remain as secondary plays when consensus does not fire.</p>
+      <p>Tuned on the 597-race pool (63 cards). <b>Upset radar</b> flags a morning-line favourite at 2-1 or shorter when the chance gap is under 20 points (pool: 23% hits, both halves lost money), and names the board's chance #2 at 4-1+ when the leader is not clear (#3 dropped — flat to losing in the pool). Win bets use one pipeline, not parallel rules. The candidate is always the board's <b>chance #1</b>. It must clear: readable race, gap ≥ 20 pts over #2, case tally ≥ +1, rank-score in the top 2–3, clean pre-bet checks, AI(2) agreement when loaded, and morning line not under 6-5. A figure favourite that also clears consensus can be <b>DEFINITIVE</b>; consensus alone is a <b>SOLID</b> pick. Without consensus there is no STRONG bet. Extra bets (CLEAR 30-pt gap, BOTH engines, allowance) remain as secondary plays when consensus does not fire.</p>
     
         <h3>The figure favourite <span class="help-status help-display">frozen rule</span></h3>
         <p>Only the <b>morning-line favourite</b> is ever eligible — nobody else can be named. It becomes the figure favourite under one condition: it also holds the field's <b>sole</b> highest mean of its last three speed figures. A tie at the top doesn't count. Second on that figure doesn't count. Needs three runners in the race carrying a figure at all.</p>
@@ -10002,36 +10002,36 @@ function upsetRadar(rs){
 
   const out = { gap, vulnerable: null, live: [], why: [] };
 
-  // Vulnerable short horse: short ML + thin gap
-  const short = (fav && favMl != null && favMl <= 2.0) ? fav : (topMl != null && topMl <= 2.0 ? top : null);
+  // Vulnerable short horse: ML 2-1 or shorter (decimalOdds <= 3.0; 2.0 is EVEN) + gap < 20.
+  // Pool: those favs won 23% vs 32% expected, ROI about −44% in both halves.
+  // Same favs with gap >= 20 won 56% and +11%. (Bugfix: threshold was 2.0 = even money only.)
+  const short = (fav && favMl != null && favMl <= 3.0) ? fav : (topMl != null && topMl <= 3.0 ? top : null);
   if (short && gap < 0.20){
     const who = short === fav && short === top ? 'favourite and chance #1'
       : short === fav ? 'morning-line favourite'
       : 'chance #1';
     out.vulnerable = short;
-    out.why.push(who + ' at ' + (short.mlOddsStr || oddsFrac(mlOf(short))) + ' with only a ' + Math.round(gap * 100) + '-point chance lead (pool: shorts in this spot win about 1 in 4)');
+    out.why.push(who + ' at ' + (short.mlOddsStr || oddsFrac(mlOf(short))) + ' with only a ' + Math.round(gap * 100) + '-point chance lead (pool: 2-1 or shorter with a thin lead won about 23%, both halves under water)');
   } else if (gap < 0.10){
     out.why.push('toss-up race: top two within ' + Math.max(1, Math.round(gap * 100)) + ' points (pool: chance #1 wins 22%)');
   } else if (gap < 0.20){
     out.why.push('thin lead: only ' + Math.round(gap * 100) + ' points between top two on chance');
   }
 
-  // Live longshots: chance rank 2 or 3, ML >= 5, and race is not locked (gap < 0.30)
-  if (gap < 0.30){
-    [second, third].forEach((h, i) => {
-      if (!h) return;
-      const ml = mlOf(h);
-      if (ml == null || ml < 5) return;
-      // skip if already the vulnerable chalk
-      if (out.vulnerable && h === out.vulnerable) return;
+  // Live against the chalk: board's #2 only, at 4-1 or longer (decimal >= 5.0), when leader not clear.
+  // Pool: #2 won 20% vs 14% expected, small plus in both halves. #3 won 13% and lost money — dropped.
+  if (gap < 0.30 && second){
+    const h = second;
+    const ml = mlOf(h);
+    if (ml != null && ml >= 5.0 && !(out.vulnerable && h === out.vulnerable)){
       out.live.push({
         h,
-        rank: i + 2,
+        rank: 2,
         ml,
         pc: ch.get(h) || 0,
-        why: 'chance #' + (i + 2) + ' at ' + (h.mlOddsStr || oddsFrac(ml)) + (gap < 0.20 ? ' in a thin race' : ' while the leader is not clear')
+        why: 'chance #2 at ' + (h.mlOddsStr || oddsFrac(ml)) + (gap < 0.20 ? ' in a thin race' : ' while the leader is not clear')
       });
-    });
+    }
   }
 
   // Only show the panel when there is something useful to say
@@ -10064,7 +10064,7 @@ function upsetRadarHTML(rs){
         + '<b style="color:#2E6E45">Live against the chalk:</b> #'
         + escHtml(x.h.post || '?') + ' ' + escHtml(x.h.horse)
         + ' — ' + escHtml(x.why)
-        + ' (pool: rank 2–3 at 6-1+ often the better-priced winner when the top is not clear)'
+        + ' (pool: chance #2 at 4-1+ beat its share when the leader was not clear; #3 did not)'
         + '</div>');
     });
     return bits.join('');
@@ -11333,7 +11333,7 @@ renderRows();
 
 ;window.__obMainLoaded=true;
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">HorseRacing v6.2 · 2 Dec 2026 · Upset Radar · build 2026-12-02-c</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">HorseRacing v6.2 · 2 Dec 2026 · Upset Radar · build 2026-12-02-d</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
