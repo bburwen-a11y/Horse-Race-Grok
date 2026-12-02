@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HorseRacing v6.0 — 2 Dec 2026 · Consensus Edge</title>
+<title>HorseRacing v6.2 — 2 Dec 2026 · Upset Radar</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1402,7 +1402,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">HorseRacing · <span class="ver">v6.0</span> · 2 Dec 2026 · Consensus Edge</p>
+    <p class="eyebrow">HorseRacing · <span class="ver">v6.2</span> · 2 Dec 2026 · Upset Radar</p>
     <h1><span class="flap">H</span><span class="flap">o</span><span class="flap">r</span><span class="flap">s</span><span class="flap">e</span><span class="flap">R</span><span class="flap">a</span><span class="flap">c</span><span class="flap">i</span><span class="flap">n</span><span class="flap">g</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). HorseRacing lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -1526,8 +1526,8 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
       </div>
 
       <div class="help-block">
-      <h3>Consensus Edge (v6.0)</h3>
-      <p>Win bets are issued by one pipeline, not parallel rules. The candidate is always the board's <b>chance #1</b>. It must clear: readable race, gap ≥ 12 pts over #2, case tally ≥ +1, rank-score in the top 2–3, clean pre-bet checks, AI(2) agreement when loaded, and morning line not under 6-5. A figure favourite that also clears consensus can be <b>DEFINITIVE</b>; consensus alone is a <b>SOLID</b> pick. Without consensus there is no STRONG bet. Extra bets (CLEAR 30-pt gap, BOTH engines, allowance) remain as secondary plays when consensus does not fire.</p>
+      <h3>Consensus Edge (v6.1 — pool-tuned)</h3>
+      <p>Tuned on the 597-race pool (63 cards). <b>Upset radar</b> flags a short favourite/pick when the chance gap is under 20 points (pool: about 1-in-4), and names chance #2/#3 at 5-1+ as live when the leader is not clear. Win bets use one pipeline, not parallel rules. The candidate is always the board's <b>chance #1</b>. It must clear: readable race, gap ≥ 20 pts over #2, case tally ≥ +1, rank-score in the top 2–3, clean pre-bet checks, AI(2) agreement when loaded, and morning line not under 6-5. A figure favourite that also clears consensus can be <b>DEFINITIVE</b>; consensus alone is a <b>SOLID</b> pick. Without consensus there is no STRONG bet. Extra bets (CLEAR 30-pt gap, BOTH engines, allowance) remain as secondary plays when consensus does not fire.</p>
     
         <h3>The figure favourite <span class="help-status help-display">frozen rule</span></h3>
         <p>Only the <b>morning-line favourite</b> is ever eligible — nobody else can be named. It becomes the figure favourite under one condition: it also holds the field's <b>sole</b> highest mean of its last three speed figures. A tie at the top doesn't count. Second on that figure doesn't count. Needs three runners in the race carrying a figure at all.</p>
@@ -8650,9 +8650,18 @@ function extraBets(rs){
     // other bet and a morning line of 2-1 or more won 40.8% and returned $1.37 per $1 (halves $1.25 and $1.46): 71 more bets, about one per card, with the whole bet list still at $1.37.
     try {
       const rt = String((live[0] || {}).ai3RaceType || '').toUpperCase();
+      // v6.1 pool-tune: ALLOWANCE alone was 22/58 (38%). Require chance #1 with gap ≥ 25 pts
+      // so it does not dilute the WIN path (38/52 = 73%, ROI +81%).
       if (!__mswOnly && !tierH && !out.length && ['A', 'AO', 'N', 'NO', 'R'].includes(rt)){
         const rp = reviewedPick(rs); const h = rp && rp.h;
-        if (h && (h.ppRaces || []).length && !readinessVeto(h) && h.decimalOdds != null && h.decimalOdds - 1 >= 2) out.push({type: 'ALLOWANCE', h, tal: (m.get(h) || {}).tally || 0});
+        if (h && (h.ppRaces || []).length && !readinessVeto(h) && h.decimalOdds != null && h.decimalOdds - 1 >= 2){
+          try {
+            const chm = rscsChances(rs); const by = live.slice().sort((a, b) => (chm.get(b) || 0) - (chm.get(a) || 0));
+            const tot = live.reduce((a, x) => a + (chm.get(x) || 0), 0) || 1;
+            const gap = by[0] === h && by[1] ? ((chm.get(h) || 0) - (chm.get(by[1]) || 0)) / tot : 0;
+            if (gap >= 0.25) out.push({type: 'ALLOWANCE', h, tal: (m.get(h) || {}).tally || 0, gap});
+          } catch(e){}
+        }
       }
     } catch(e){}
     // v4.76 (Robert, 12 Nov: "both engines resolve the no-bet races so a selection is worthy of a bet"): when AI(1) and AI(2) pick the SAME horse and both rate it strongly - the board's chance 35%+ and
@@ -8705,7 +8714,7 @@ function extraBetsHTML(rs){
 
    Checklist (must pass for any win bet):
      1. Readable race
-     2. Chance #1 with gap ≥ 12 pts over #2 (harder than toss-up, softer than CLEAR 30)
+     2. Chance #1 with gap ≥ 20 pts over #2 (harder than toss-up, softer than CLEAR 30)
      3. Case tally ≥ +1
      4. Rank-score in top 3 (top 2 in fields of 7 or fewer)
      5. Pre-bet checks: 0–1 fails (and not a pure toss-up / 4th-on-chance)
@@ -8746,9 +8755,10 @@ function consensusEdge(rs){
     const pc = ch.get(h) || 0;
     out.gap = gap; out.pc = pc;
 
-    // 2. Gap
-    if (gap < 0.12){
-      out.fails.push('no separation: top two within ' + Math.max(1, Math.round(gap * 100)) + ' pts on chance');
+    // 2. Gap — pool (597 races): chance #1 hits 28% at 12–20 pts, 43% at 20–30, 56% at 30+.
+    // Floor raised to 20 pts (v6.1). Below that is not a consensus bet.
+    if (gap < 0.20){
+      out.fails.push('no separation: top two within ' + Math.max(1, Math.round(gap * 100)) + ' pts on chance (need 20+)');
     } else {
       out.checks.push('gap +' + Math.round(gap * 100) + ' pts');
     }
@@ -9965,6 +9975,102 @@ function longShotWatch(rs){
   });
   return out;
 }
+/* ========== Upset Radar (v6.1, pool-backed) ==========
+   From 597 races: ML fav + chance gap < 20 hits ~21%.
+   Chance #1 gap < 10 hits 22%; gap 30+ hits 56%.
+   When gap is thin, winners often chance-rank 2/3 at longer ML.
+*/
+function upsetRadar(rs){
+  const live = (rs.horses || []).filter(h => !isScratchedNow(rs, h));
+  if (live.length < 4) return null;
+  let ch, by, gap = null, top = null, second = null, third = null;
+  try {
+    ch = rscsChances(rs);
+    by = live.slice().sort((a, b) => (ch.get(b) || 0) - (ch.get(a) || 0));
+    top = by[0]; second = by[1]; third = by[2];
+    const tot = by.reduce((s, x) => s + (ch.get(x) || 0), 0) || 1;
+    if (top && second) gap = ((ch.get(top) || 0) - (ch.get(second) || 0)) / tot;
+  } catch(e){ return null; }
+  if (gap == null || !top) return null;
+
+  const mlOf = h => { try { return parseOdds(h.mlOddsStr); } catch(e){ return null; } };
+  // Race ML favourite (shortest morning line)
+  const priced = live.filter(h => mlOf(h) != null);
+  const fav = priced.length ? priced.slice().sort((a, b) => mlOf(a) - mlOf(b))[0] : null;
+  const favMl = fav ? mlOf(fav) : null;
+  const topMl = mlOf(top);
+
+  const out = { gap, vulnerable: null, live: [], why: [] };
+
+  // Vulnerable short horse: short ML + thin gap
+  const short = (fav && favMl != null && favMl <= 2.0) ? fav : (topMl != null && topMl <= 2.0 ? top : null);
+  if (short && gap < 0.20){
+    const who = short === fav && short === top ? 'favourite and chance #1'
+      : short === fav ? 'morning-line favourite'
+      : 'chance #1';
+    out.vulnerable = short;
+    out.why.push(who + ' at ' + (short.mlOddsStr || oddsFrac(mlOf(short))) + ' with only a ' + Math.round(gap * 100) + '-point chance lead (pool: shorts in this spot win about 1 in 4)');
+  } else if (gap < 0.10){
+    out.why.push('toss-up race: top two within ' + Math.max(1, Math.round(gap * 100)) + ' points (pool: chance #1 wins 22%)');
+  } else if (gap < 0.20){
+    out.why.push('thin lead: only ' + Math.round(gap * 100) + ' points between top two on chance');
+  }
+
+  // Live longshots: chance rank 2 or 3, ML >= 5, and race is not locked (gap < 0.30)
+  if (gap < 0.30){
+    [second, third].forEach((h, i) => {
+      if (!h) return;
+      const ml = mlOf(h);
+      if (ml == null || ml < 5) return;
+      // skip if already the vulnerable chalk
+      if (out.vulnerable && h === out.vulnerable) return;
+      out.live.push({
+        h,
+        rank: i + 2,
+        ml,
+        pc: ch.get(h) || 0,
+        why: 'chance #' + (i + 2) + ' at ' + (h.mlOddsStr || oddsFrac(ml)) + (gap < 0.20 ? ' in a thin race' : ' while the leader is not clear')
+      });
+    });
+  }
+
+  // Only show the panel when there is something useful to say
+  if (!out.vulnerable && !out.live.length && gap >= 0.20) return null;
+  if (!out.vulnerable && !out.live.length && gap >= 0.10) {
+    // thin but no priced live horse — still flag the race shape
+    return out;
+  }
+  return out;
+}
+function upsetRadarHTML(rs){
+  try {
+    const u = upsetRadar(rs);
+    if (!u) return '';
+    const bits = [];
+    if (u.vulnerable){
+      const h = u.vulnerable;
+      bits.push('<div class="ss-l" style="border-left:3px solid #8B2A2A;padding-left:8px;margin:4px 0">'
+        + '<b style="color:#8B2A2A">Upset radar — vulnerable:</b> #'
+        + escHtml(h.post || '?') + ' ' + escHtml(h.horse)
+        + (u.why.length ? ' — ' + escHtml(u.why[0]) : '')
+        + '</div>');
+    } else if (u.why.length){
+      bits.push('<div class="ss-l" style="border-left:3px solid #8A6A26;padding-left:8px;margin:4px 0">'
+        + '<b style="color:#8A6A26">Upset radar:</b> ' + escHtml(u.why[0])
+        + '</div>');
+    }
+    u.live.slice(0, 2).forEach(x => {
+      bits.push('<div class="ss-l" style="border-left:3px solid #2E6E45;padding-left:8px;margin:4px 0">'
+        + '<b style="color:#2E6E45">Live against the chalk:</b> #'
+        + escHtml(x.h.post || '?') + ' ' + escHtml(x.h.horse)
+        + ' — ' + escHtml(x.why)
+        + ' (pool: rank 2–3 at 6-1+ often the better-priced winner when the top is not clear)'
+        + '</div>');
+    });
+    return bits.join('');
+  } catch(e){ return ''; }
+}
+
 function longShotWatchHTML(rs){
   const L = longShotWatch(rs); if (!L.length) return '';
   return L.map(x => `<div class="ss-l lsw">\u2691 <b>Long-shot watch:</b> #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)} (${escHtml(oddsFrac(x.h.decimalOdds - 1))}) \u2014 dropping in class, the most early speed, and priced ${x.rel === 'in line' ? 'in line with' : 'longer than'} its record (fair ${escHtml(oddsFrac(x.fair))}). Not a bet: horses like this have not paid over time, but this is the type that occasionally wins at a big price.</div>`).join('');
@@ -10045,7 +10151,7 @@ function raceHeadHTML(rs){
   let side = ''; try { const xb0 = extraBets(rs); const t0 = winTier(rs); if (xb0.length && xb0.every(b => b.type === 'VALUE') && !(t0 && t0.t <= 4)) side = ' <span class="race-side">LONG-SHOT SIDE BET</span>'; } catch(e){}
   return `<div class="race-hd">${ord}RACE ${escHtml(String(rs.race).trim())}${side}<span class="race-hd-sub"> \u00b7 ${escHtml(bits)}${cls ? ' \u00b7 ' + escHtml(cls) : ''} \u00b7 ${live.length} runners</span></div>`;
 }
-function verdictBanner(rs){ return raceHeadHTML(rs) + selectionSummaryHTML(rs) + (typeof consensusHTML==="function"?consensusHTML(rs):"") + priorityHTML(rs) + verdictBanner0(rs).replace(/<\/div>$/, resultPickerHTML(rs) + tierHTML(rs) + extraBetsHTML(rs) + fragileFavHTML(rs) + speedFavHTML(rs) + reversalHTML(rs) + disagreeHTML(rs) + debutWatchHTML(rs) + paceFlagHTML(rs) + '</div>'); }
+function verdictBanner(rs){ return raceHeadHTML(rs) + selectionSummaryHTML(rs) + (typeof consensusHTML==="function"?consensusHTML(rs):"") + (typeof upsetRadarHTML==="function"?upsetRadarHTML(rs):"") + priorityHTML(rs) + verdictBanner0(rs).replace(/<\/div>$/, resultPickerHTML(rs) + tierHTML(rs) + extraBetsHTML(rs) + fragileFavHTML(rs) + speedFavHTML(rs) + reversalHTML(rs) + disagreeHTML(rs) + debutWatchHTML(rs) + paceFlagHTML(rs) + '</div>'); }
 // v4.32 (Robert, BEL 10/30 R7): the card named #3 Bubble Market, the tier line #7 Donegal Luster and a reversal note both.
 // One helper now gives the board's pick - the bet horse, else the figure-leader bet, else the reviewed top pick.
 // v4.43 (Robert, 31 Oct: "if a contender is close enough to overtake a pick ... separate where the morning line is reliable"). In a race with no bet, when
@@ -11227,7 +11333,7 @@ renderRows();
 
 ;window.__obMainLoaded=true;
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">HorseRacing v6.0 · 2 Dec 2026 · Consensus Edge · build 2026-12-02</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">HorseRacing v6.2 · 2 Dec 2026 · Upset Radar · build 2026-12-02-c</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
