@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HorseRacing v5.2 — 25 Nov 2026</title>
+<title>HorseRacing v6.0 — 2 Dec 2026 · Consensus Edge</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -360,6 +360,9 @@
   html.rf-stack table.rf-t td:nth-child(1):before{content:'RANK '; display:inline; font-size:9.5px;}
   html.rf-stack table.rf-t td:nth-child(2){display:inline-block; width:auto; max-width:calc(100% - 78px); font-size:16px; font-weight:800;}
   html.rf-stack table.rf-t td:nth-child(2):before{display:none;}
+  /* v5.05 (Robert: RS ran into the horse name): RS sits on its own line under the name, label beside the number */
+  html.rf-stack table.rf-t td:nth-child(3){display:block; width:100%; margin:2px 0 4px; font-size:13px; font-weight:700;}
+  html.rf-stack table.rf-t td:nth-child(3):before{display:inline; margin-right:6px;}
   html.rf-stack table.rf-t td.rf-fa, html.rf-stack table.rf-t td.rf-edges, html.rf-stack table.rf-t td.rf-h2h, html.rf-stack table.rf-t td.rf-cls{display:block; width:100%;}
   html.rf-stack table.rf-t td.rf-none{display:none !important;}
   html.rf-stack .rf-sg b{white-space:normal;}
@@ -1300,6 +1303,7 @@
 .hhd-badge-bet{background:#dcefe2;color:#1d5a35}
 .hhd-badge-pass{background:#f6e3df;color:#9a2f22}
 .hhd-over{font-size:14px;color:#5d5a4f;margin:0 0 4px;letter-spacing:.02em}
+.hhd-dq{font-size:12px;color:#a5531a}
 .hhd-cmpbtn{display:inline-block;margin:10px 0 2px;padding:9px 14px;border:1.5px solid #2e5d43;border-radius:10px;font-weight:800;text-decoration:none;color:#173a2a;background:#f3f8f4}
 .cmp{margin:10px 0 12px;border-left:4px solid #2e5d43;padding-left:8px}
 .cmp-h{font-weight:800;font-size:13px;margin-bottom:6px}
@@ -1322,6 +1326,26 @@
 .hhd-agree.ag-no{color:#7a3b1f}
 .hhd-eng{font-size:14px;color:#4a473e;line-height:1.6;margin:6px 0 2px}
 .hhd-supp{font-size:13px;color:#2e5d43;margin:4px 0}
+.qv{margin:10px 0 14px;padding:12px 12px 10px;border:1.5px solid #ddd3bd;border-radius:14px;background:#fbf8f0}
+.qv-h{font-weight:900;font-size:19px;color:#173a2a;margin-bottom:6px}
+.qv-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700;color:#2a2822;border-bottom:1px solid #ddd3bd;padding-bottom:6px;margin-bottom:4px}
+.qv-leg i{display:inline-block;margin-right:5px;vertical-align:middle;border-radius:2px}
+.qv-s1{width:12px;height:8px;background:#2e7d4f}.qv-s2{width:12px;height:5px;background:#3b63b8}.qv-st{width:2px;height:12px;background:#b3661a}
+.qv-row{padding:7px 0;border-bottom:1px solid #ebe3d1}
+.qv-top{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
+.qv-name{font-weight:800;font-size:14px;color:#173a2a;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qv-pk{font-family:var(--mono);font-size:10px;font-weight:900;background:#173a2a;color:#f2ead6;border-radius:4px;padding:1px 5px}
+.hhd-wl{margin:6px 0 4px;padding:6px 9px;border-left:3px solid #c9971c;background:#fbf5e3;font-size:13px;line-height:1.45}
+.hhd-wl-w{color:#7a5a12}
+.qv-val{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:#e6f2ea;color:#1f5e3a;font-size:11px;font-weight:700;letter-spacing:.03em}
+.qv-n{font-family:var(--mono);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;min-width:48px;text-align:right;color:#2a2822}
+.qv-track{position:relative;height:17px;background:#efe8d8;border-radius:4px;overflow:hidden}
+.qv-grid{position:absolute;top:0;bottom:0;width:1px;background:#ddd3bd}
+.qv-b1{position:absolute;left:0;top:2px;height:8px;background:#2e7d4f;border-radius:0 4px 4px 0}
+.qv-b2{position:absolute;left:0;top:12px;height:4px;background:#3b63b8;border-radius:0 3px 3px 0}
+.qv-tk{position:absolute;top:0;width:2px;height:17px;background:#b3661a}
+.qv-ax{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:#6a665a;margin-top:6px}
+.qv-ft{font-size:11.5px;color:#6a665a;margin-top:4px}
 .hhd-r1{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
 .hhd-chip{font-family:var(--mono);font-size:11px;font-weight:800;border:1px solid #8a8168;border-radius:999px;padding:2px 8px;background:#fff;white-space:nowrap}
 .hhd-sub{flex:1;font-size:11.5px;color:#6b6250;padding-top:3px}
@@ -1378,9 +1402,9 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">HorseRacing · <span class="ver">v5.2</span> · 25 Nov 2026 · Unified Rank</p>
+    <p class="eyebrow">HorseRacing · <span class="ver">v6.0</span> · 2 Dec 2026 · Consensus Edge</p>
     <h1><span class="flap">H</span><span class="flap">o</span><span class="flap">r</span><span class="flap">s</span><span class="flap">e</span><span class="flap">R</span><span class="flap">a</span><span class="flap">c</span><span class="flap">i</span><span class="flap">n</span><span class="flap">g</span></h1>
-    <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). HorseRacing lays out the whole card: past performances, scratches, money moves, and high-confidence plays only.</p>
+    <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). HorseRacing lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
 
   <main>
@@ -1488,12 +1512,6 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
       <p>In a race with no bet, if the second-best chance is within 10 points of the leader and that horse is the morning-line favourite or AI(2)'s top pick, and has not faded late in most of its last three races, the pick moves to it; the card says so. A pick that faded late in most of its last three races drops one confidence step. The chip "Morning line reliable here" or "not reliable here" says whether the favourite has been worth trusting in races of this kind (turf, allowance and stakes, short-priced favourites and fields with no first-time starters, against claiming races, first-time-starter favourites and long-priced favourites). On a bet, the card also notes a poor record on today's surface and a race graded RED. The one exception is a readiness check: there is no win bet on a horse whose last race finished 7th or worse and that has no win in its last 6 starts. In a low-confidence race, Race facts also adds a second look: the next four horses by chance after the pick, with a tag where one is the morning-line favourite, AI(2)'s top pick or the top earner per start. These notes change no other bet. In Race facts each horse also shows, in bold, the signals it carries: AI(2)'s pick, #1 on ability, #1 on chance, morning-line favourite, top earner per start, and #1 on rank score. A contender that ran within 45 days and worked within 14 days is also labelled FRESH, with the two dates. A horse carrying two or more is shown in solid. These tags change no chance, pick, tier or bet. Race facts also say whether the race shapes up as a two-horse race or is wide open, from how much of the chance the top two horses hold.</p>
       <h3>Where the board makes no win bet</h3>
       <p>There is no win bet in a maiden special weight race or in a wide-open race (the top two horses hold under 43% of the chance), whatever the tier, and none on a horse whose last race finished 7th or worse with no win in its last 6. Race facts says so on those races. The pick and its confidence are still shown.</p>
-      <h3>Unified ranking (v5.2)</h3>
-      <p>One score now drives the pick. Each horse gets a composite from form (last-3 figures), class fit, case tally (For − Against), pace points, and cleanliness (penalties for flags, fades, strong H2H losses). The win bet goes only to a <b>clear unified #1</b> (score gap ≥ 0.06). A figure favourite that is also the unified leader can be DEFINITIVE; a clear unified leader that is not the figure favourite can be a SOLID PICK; without a clear leader there is no STRONG bet. This replaces the old dual-path system where figure-favourite and rank-score could point different ways.</p>
-      <h3>Pick quality gates (v5.1)</h3>
-      <p>From v5.1 the board refuses weak win bets at the source, not only in the display filter. A horse is held (no win bet) when any of these fail: the race is unreadable; case tally is too thin (STRONG needs +1, others +2); a strong head-to-head loss against a rival still in the field (non-STRONG); AI(2) ranks a different horse first (non-STRONG, when available); or too many Against items (2+ for SOLID/BET, 3+ for STRONG). Held bets show the reasons so you can see what was blocked.</p>
-      <h3>Select Mode (HorseRacing v5.2)</h3>
-      <p>Turn on <b>Select Mode</b> (button on the Decisions tab) when you want the board to speak only when it has a real edge. It keeps only Tier 1–3 win bets and clean Tier 4 bets that are 2-1 or longer on the morning line. Unreadable races and weaker opinions are treated as hard SKIPs. The Decisions count and the green chips then show only the high-confidence plays; everything else is eliminated. This is the setting for maximum win rate and fewer losers.</p>
       <h3>Winner details only</h3>
       <p>The default view shows only what the history has shown to help pick winners. It hides the pace lines, the poor-record-on-today's-surface note, the CORE lines, the second-look list, and the signal tags for rank score and top earner. The FRESH label stays. A line in Race facts names the rank-score leader when it has two or more warning signs (a rank score of 5 or worse, a lead under 3 points, not the morning-line favourite) or is not the pick. The Winner details only button switches everything back on.</p>
       <h3>First-time starters</h3>
@@ -1508,6 +1526,9 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
       </div>
 
       <div class="help-block">
+      <h3>Consensus Edge (v6.0)</h3>
+      <p>Win bets are issued by one pipeline, not parallel rules. The candidate is always the board's <b>chance #1</b>. It must clear: readable race, gap ≥ 12 pts over #2, case tally ≥ +1, rank-score in the top 2–3, clean pre-bet checks, AI(2) agreement when loaded, and morning line not under 6-5. A figure favourite that also clears consensus can be <b>DEFINITIVE</b>; consensus alone is a <b>SOLID</b> pick. Without consensus there is no STRONG bet. Extra bets (CLEAR 30-pt gap, BOTH engines, allowance) remain as secondary plays when consensus does not fire.</p>
+    
         <h3>The figure favourite <span class="help-status help-display">frozen rule</span></h3>
         <p>Only the <b>morning-line favourite</b> is ever eligible — nobody else can be named. It becomes the figure favourite under one condition: it also holds the field's <b>sole</b> highest mean of its last three speed figures. A tie at the top doesn't count. Second on that figure doesn't count. Needs three runners in the race carrying a figure at all.</p>
         <p>That's the whole rule. Nothing about readability, pace, works, or barn entries touches it — those all sit next to the figure favourite as information, never as a gate.</p>
@@ -1547,7 +1568,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
         <h3>BET — SOLID PICK</h3>
         <p>A win bet on the top-ranked horse when neither DEFINITIVE nor CONDITIONAL applies, and either (A) its morning line is 8-5 or shorter, it has the best Prime Power in the field, at most one no-finish trip comment in its last four, and the race is not low priority; or (B) its morning line is 2-1 or shorter, the field has 8 or fewer runners, it has the best last figure in the field, and its case tally is +4 or better.</p>
         <h3>Figure leader and value dropper</h3>
-        <p><b>PRE-BET CHECKS</b>: before any win bet the horse is checked five ways: is its chance below its morning-line share; does AI(2) pick another horse; are there 9 or more runners; does it carry 3 or more Against items; is the race a maiden special weight or claiming race. With 2 or more checks failed the win bet is held. Further win bets, independent of the tiers. <b>BOTH ENGINES</b>: AI(1) and AI(2) pick the same horse, the board's chance is 35% or more and AI(2)'s share is 65% or more, when the race has no other bet. <b>ALLOWANCE PICK</b>: the top pick in an allowance race, at 2-1 or higher, when the race has no other bet. <b>VALUE DROPPER</b> was retired in v4.29: once the fair-odds comparison was corrected, it no longer paid. Both stand even in races otherwise marked SKIP; exactas in those races stay off.</p>
+        <p><b>PRE-BET CHECKS</b>: before any win bet the horse is checked four ways: is its chance below its morning-line share; are there 9 or more runners; does it carry 3 or more Against items; is the race a maiden special weight or claiming race (in an optional claimer, only a horse entered for the tag counts). With 2 or more checks failed the win bet is held, and a morning line under 3-2, or a horse ranked 4th or lower on the board's chance, or a toss-up (the board's top two within 10 points), holds it on its own. A passed race can carry a WORTH A LOOK line when a scratch could turn it into a bet (a held horse whose only extra failure is the field size or a toss-up, or a leader 25 to 29 chance points clear); load the scratch feed and the board decides. A WATCH line names AI(2)'s horse when it has a 25%+ chance at 3-1 or longer; that one is your call and is never made a bet. Bets are marked STRONGEST (a standard win bet, or 40%+ chance with a 20-point lead) or STANDARD, and all bets are to win. The fair price is the odds the board's chance is worth; when the morning line is longer than that, the bet pays more than the horse's chance needs. On an all-weather track the surface record is the horse's all-weather record, and past all-weather races are not counted as dirt. AI(2) disagreeing is shown on the card but does not hold a bet. Further win bets, independent of the tiers. <b>BOTH ENGINES</b>: AI(1) and AI(2) pick the same horse, the board's chance is 35% or more and AI(2)'s share is 65% or more, when the race has no other bet. <b>ALLOWANCE PICK</b>: the top pick in an allowance race, at 2-1 or higher, when the race has no other bet. <b>CLEAR LEADER</b>: the board's top chance, ahead of the next horse by 30 points or more, at 3-2 or longer, when the race has no other bet. <b>VALUE DROPPER</b> was retired in v4.29: once the fair-odds comparison was corrected, it no longer paid. Both stand even in races otherwise marked SKIP; exactas in those races stay off.</p>
         <h3>Value price (stake guide)</h3>
         <p>Every Tier 1–4 win bet shows a value price worked out from the board's own chance for the horse. At that price or longer the board suggests a double stake; below it a single stake. On past cards this kept every bet and returned more than flat staking, because the well-priced bets have paid best. The board never names dollar amounts.</p>
         <h3>Downgraded bets</h3>
@@ -2079,11 +2100,12 @@ function parseBrisnetSingleFile(text){
 
     const mlOdds = num(44);
     const odds = mlOdds != null ? mlOdds.toFixed(2) : '';
-    const surface = get(7);
+    // v5.07 (GP 11/28 R3/R4): field 7 says D for an all-weather race; field 25 is the all-weather flag
+    const surface = (globalThis.__awFix !== false && get(25) === 'A') ? 'A' : get(7);
     // v7.53's own all-weather fix: field 7 alone can't tell true dirt from
     // synthetic. Field 25 is the explicit current All-Weather flag; field
     // 1403+i is the same flag on each past race. Kept under ai3-prefixed
-    // names — HorseRacing's own surface/ppRaces.surf stay on field 7/326
+    // names — Overlay Board's own surface/ppRaces.surf stay on field 7/326
     // unchanged, since fixing that split is outside what was asked here.
     const ai3SurfaceToday = get(25) === 'A' ? 'A' : surface;
     const pp = get(251);
@@ -2187,7 +2209,7 @@ function parseBrisnetSingleFile(text){
       const finTxt = get(616+i);
       const rawMargin = num(736+i);
       const wonIt = String(finTxt).trim() === '1';
-      ppRaces.push({date: d, track: get(276+i), raceNum: get(296+i), distYds: num(316+i), surf: get(326+i), fin: finTxt, margin: rawMargin, won: wonIt, lenBehind: (rawMargin == null ? null : (wonIt ? -rawMargin : rawMargin)), comment: get(396+i), extComment: get(1383+i), strPos: num(606+i), strBtn: num(716+i), finPos: num(616+i), finBtn: num(736+i), comment2: get(1383+i), pastPost: num(356+i), pastField: num(346+i), winner: get(406+i), second: get(416+i), third: get(426+i), rtype: get(1086+i), claim: num(546+i), classTxt: get(536+i), spd: num(846+i), pace2: num(766+i), pace4: num(776+i), pace6: num(786+i), pace8: num(796+i), latePace: num(816+i), c1pos: num(576+i), c1bl: num(656+i), c2pos: num(586+i), c2bl: num(676+i), strpos: num(606+i), strbl: num(716+i), purse: num(556+i), brisPar: num(1167+i), classPar: classLevelBlend(num(1167+i), classPar(get(276+i), get(1086+i), get(536+i), num(556+i))), classFit: classPar(get(276+i), get(1086+i), get(536+i), num(556+i)), trackCond: get(306+i),
+      ppRaces.push({date: d, track: get(276+i), raceNum: get(296+i), distYds: num(316+i), surf: (globalThis.__awFix !== false && get(1403+i) === 'A') ? 'A' : get(326+i), fin: finTxt, margin: rawMargin, won: wonIt, lenBehind: (rawMargin == null ? null : (wonIt ? -rawMargin : rawMargin)), comment: get(396+i), extComment: get(1383+i), strPos: num(606+i), strBtn: num(716+i), finPos: num(616+i), finBtn: num(736+i), comment2: get(1383+i), pastPost: num(356+i), pastField: num(346+i), winner: get(406+i), second: get(416+i), third: get(426+i), rtype: get(1086+i), claim: num(546+i), classTxt: get(536+i), spd: num(846+i), pace2: num(766+i), pace4: num(776+i), pace6: num(786+i), pace8: num(796+i), latePace: num(816+i), c1pos: num(576+i), c1bl: num(656+i), c2pos: num(586+i), c2bl: num(676+i), strpos: num(606+i), strbl: num(716+i), purse: num(556+i), brisPar: num(1167+i), classPar: classLevelBlend(num(1167+i), classPar(get(276+i), get(1086+i), get(536+i), num(556+i))), classFit: classPar(get(276+i), get(1086+i), get(536+i), num(556+i)), trackCond: get(306+i),
         // WHO RODE THAT DAY. Fields 1066-1075 carry the rider of each past
         // race and 1056-1065 the trainer, so a line can be read against the
         // rider who was on it — verified on this file against today's rider
@@ -2233,6 +2255,7 @@ function parseBrisnetSingleFile(text){
       return 'OTHER';
     };
     const todayClaim = num(14) || num(13) || null;
+    const entryTag = num(14) || null;   // v5.03: this horse's own tag (blank = protected in an optional claimer)
     // v2.45 (Robert, GP 27 Sep R5, Come On Teesha): a MAIDEN claiming tag is
     // not on the same scale as a winners' claiming tag. A filly that won a
     // $35,000 maiden claimer and today faces winners at a $25,000 option was
@@ -2412,7 +2435,7 @@ function parseBrisnetSingleFile(text){
       wetStarts: num(80), wetWins: num(81), wetPlaces: num(82), wetShows: num(83), wetEarn: num(84),
       // AI(3)'s own field offsets for trainer/jockey combo and the surface-
       // specific best-speed variants — kept under their own names since
-      // HorseRacing's existing tjStarts/tjWins already read fields 1413/14
+      // Overlay Board's existing tjStarts/tjWins already read fields 1413/14
       // for something else, and the two conventions must not be conflated.
       ai3TjStarts: num(219), ai3TjWins: num(220), ai3TjPlaces: num(221), ai3TjShows: num(222), ai3TjROI: num(223),
       ai3BestFast: num(1178), ai3BestTurf: num(1179), ai3BestOff: num(1180),
@@ -2433,7 +2456,7 @@ function parseBrisnetSingleFile(text){
       hadTrouble,
       recentWorks, sharpWork,
       lastSpd, bestSpd, avgSpd3,
-      todayClaim, firstTimeTagged, claimDropRatio, layoffDays, classFit, classFitWon, classSeen,
+      todayClaim, entryTag, firstTimeTagged, claimDropRatio, layoffDays, classFit, classFitWon, classSeen,
       classTxtToday: get(11),
       // TODAY'S PURSE AND THE WRITTEN CONDITIONS. Field 12 is the purse; the
       // eligibility text runs across 225-230 and is split mid-word, so the
@@ -2443,7 +2466,7 @@ function parseBrisnetSingleFile(text){
       raceConds: [225,226,227,228,229,230].map(n => get(n)).join('').replace(/;/g, ',').replace(/\s+/g,' ').trim(),
       // AI(3)'s own raceType/track-condition fields, for the port only —
       // classFamilyFromText's maiden detection and conditionSpeedScore both
-      // read these directly and HorseRacing never captured either before.
+      // read these directly and Overlay Board never captured either before.
       ai3RaceType: get(9),
       ai3TrackCond: get(8),
       last3Fins,
@@ -2552,7 +2575,7 @@ document.getElementById('drfInput').addEventListener('change', e => {
   statusEl.textContent = 'Reading file…';
   statusEl.className = 'status';
   readCardFile(file).then(res => {
-    lastDrfText = res.text;
+    lastDrfText = res.text; try { window.__lastFeedText = null; } catch(e){}
     const unzipped = res.from ? ` (unzipped ${res.from})` : '';
     let extracted;
     let viaMulti = false;
@@ -3213,7 +3236,7 @@ document.getElementById('computeBtn').addEventListener('click', () => {
       racePurse: r.racePurse != null ? r.racePurse : null,
       raceConds: r.raceConds || '',
       classSeen: r.classSeen || 0,
-      todayClaim: r.todayClaim != null ? r.todayClaim : null,
+      todayClaim: r.todayClaim != null ? r.todayClaim : null, entryTag: r.entryTag || null,
       firstTimeTagged: !!r.firstTimeTagged,
       claimDropRatio: r.claimDropRatio != null ? r.claimDropRatio : null,
       layoffDays: r.layoffDays != null ? r.layoffDays : null,
@@ -4772,8 +4795,9 @@ function dirtRecFromLines(pp){
 }
 function surfaceRecordOf(h){
   const code = String(h.surface || '').toUpperCase();
-  const pick = code === 'T' ? ['turfRec', 'turf'] : code === 'A' ? ['turfRec', 'all-weather'] : ['dirtRec', 'dirt'];
-  const rec = h[pick[0]];
+  const pick = code === 'T' ? ['turfRec', 'turf'] : code === 'A' ? ['awRec', 'all-weather'] : ['dirtRec', 'dirt'];
+  // v5.07: the all-weather record is the lifetime all-weather record (fields 231-234), not the turf record
+  const rec = code === 'A' ? (globalThis.__awFix !== false ? lifeSurfRec(h, 'A') : h.turfRec) : h[pick[0]];
   if (!rec || !rec.starts) return null;
   const itm = (rec.wins || 0) + (rec.places || 0) + (rec.shows || 0);
   return {rec, itm, word: pick[1]};
@@ -5095,7 +5119,7 @@ function normHorseName(s){
 
 // The Pick if one fired, otherwise the field's own top Contender by avg-3 —
 // "regardless of picks," since the frozen rule declines most races and a
-// three-way check needs HorseRacing's own answer even on a no-pick race.
+// three-way check needs Overlay Board's own answer even on a no-pick race.
 function topOverlayChoice(rs){
   const p = pickFor(rs);
   if (p && p.h) return p.h;
@@ -5185,12 +5209,12 @@ function bestQuestionableBlockHTML(rs){
 // ===== AI(2) PICK, PORTED FROM ITS ACTUAL SOURCE =====
 // Not a guess at what AI(2) would do — this is AI(2)'s own pickFor
 // and its supporting functions, copied over and run against the same parsed
-// field. Everything here that's identical to HorseRacing's own code
+// field. Everything here that's identical to Overlay Board's own code
 // (topAvg3Sole, avg3Of, findMatchups, confidenceOf, earningsLeader,
 // escHtml, ordinalSuffix, isScratchedNow) is reused directly, verified
 // identical against AI(2)'s actual source before reuse. Only the five
 // functions that genuinely diverge are copied in below, under their own
-// names so nothing here can touch HorseRacing's own frozen rule.
+// names so nothing here can touch Overlay Board's own frozen rule.
 function ai2_todayYdsOf(rs){
   const live = (rs.horses || []).filter(h => !h.scratched);
   return live.map(h => h.raceDistYds).find(v => v != null) || null;
@@ -5455,7 +5479,7 @@ function ai3_recentSpeedConfirmedInfo(field, horse){
   const confirmed = favorite && a3.count>=3 && a3.rank===1;
   return {confirmed};
 }
-// Class-family and entry-level-fit — the same shape as HorseRacing's own
+// Class-family and entry-level-fit — the same shape as Overlay Board's own
 // entryLevelFit, but AI(3)'s own thresholds and maiden-subtype weighting,
 // ported rather than reused since the two diverge in specifics.
 function ai3_normalizedClassText(v){ return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
@@ -5611,20 +5635,20 @@ function ai3_pickFor(rs, allRows){
 // against the same parsed field. Field names are translated where the two
 // tools' row objects differ (AI(3)'s currentSurface -> our surface, and so
 // on) — verified against the real source line by line, not approximated.
-// Several fields HorseRacing never captured before this port were added
+// Several fields Overlay Board never captured before this port were added
 // upstream in the parser under ai3-prefixed names specifically so this
 // stays faithful to AI(3)'s own field offsets rather than reusing ours where
 // the two conventions differ (best-speed variants, trainer/jockey combo,
 // past-race purse and track condition, today's raceType).
 //
-// Two real semantic differences from HorseRacing's own similarly-named
+// Two real semantic differences from Overlay Board's own similarly-named
 // functions, found while porting and worth recording: avg3RaceSpeed takes
 // the first THREE PAST-PERFORMANCE SLOTS and averages whichever are valid
 // (falling back to last speed if none are), where avg3Of skips invalid
 // slots and finds the first three that DO have a figure — not the same
 // horse's number, on any race missing a figure in slots 1-3. And best speed
 // here reads AI(3)'s own dedicated BRIS field per surface/condition, not
-// HorseRacing's own max-of-past-figures computation.
+// Overlay Board's own max-of-past-figures computation.
 function ai3_number(v){
   if (v === null || v === undefined) return 0;
   const n = parseFloat(String(v).replace(/[^0-9.+-]/g, ''));
@@ -5881,7 +5905,7 @@ function ai3_postFinishPerformance(fin, entrants){
 // Scans every row currently loaded, not just today's race — same as AI(3)'s
 // own postPositionEvidence, which draws its post-bias sample from the whole
 // file. This needs the raw entry rows, so it takes them as a parameter
-// rather than reaching for a global, and callers pass HorseRacing's rows.
+// rather than reaching for a global, and callers pass Overlay Board's rows.
 function ai3_postPositionEvidence(horse, field, allRows){
   const targetTrack = String(horse.trackCode || '').trim().toUpperCase();
   const targetSurface = horse.ai3SurfaceToday;
@@ -5992,7 +6016,7 @@ function peerFrame(key, id){
 }
 async function runPeers(){
   if (!lastDrfText) return;
-  // v2.83 (Robert: "HorseRacing does not stay in place"): the hidden frames
+  // v2.83 (Robert: "Overlay board does not stay in place"): the hidden frames
   // must never move this page. Their scrolling is switched off inside each
   // frame, so only this page decides where it is scrolled.
   try {
@@ -6814,7 +6838,7 @@ function h2hThreatLine(rs, P){
 }
 function fin2(q){ return parseInt(q.fin, 10); }
 
-// PICK SEPARATION / MAIN THREAT (v2.58, Robert: "add to HorseRacing" —
+// PICK SEPARATION / MAIN THREAT (v2.58, Robert: "add to your overlay board" —
 // the Clear Pick / Close Decision / Main Threat idea from Horse Handicap v8.13).
 // Display only: it does not change the Pick rule, PASS flags or the suggested
 // play. MAIN THREAT = the H2H threat when there is one, otherwise the highest
@@ -7260,7 +7284,8 @@ function raceFactsTable0(rs, extra, label){
 // what the rule says and whether to play it on top; lists, facts and the
 // long notes folded underneath.
 function buildPick(rs){
-  const __h = buildPick0(rs);
+  // v5.06: one race that fails to build must not stop every other race's decision from redrawing
+  let __h; try { __h = buildPick0(rs); } catch(e){ try { console.error('decision build failed, race ' + rs.race, e); } catch(x){} return `<div class="hhd hhd-low race-anchor-target" id="pick-r${escAttr(String(rs.race).trim())}"><div class="hhd-r1"><span class="hhd-chip">RACE ${escHtml(String(rs.race).trim())}</span><span class="hhd-badge hhd-badge-pass">PASS</span></div><div class="hhd-reason"><b>This race could not be read.</b> Press Build the card again; if it repeats, send the file.</div></div>`; }
   try { return hhDecision(compactCard(__h, rs), rs); } catch(e){ return __h; }
 }
 // v4.37 (display only): the card keeps the pick, the reason, the bet instruction, the tier line, the warnings and one line each for the
@@ -8158,7 +8183,9 @@ function challengersOf(rs, sel){
   let out = others.filter(x => (pc(x) || 0) >= cs - 0.05);
   const a = live.map(x => ({x, v: avg3Of(x)})).filter(t => t.v != null).sort((p, q) => q.v - p.v);
   if (a.length && a[0].x !== sel && !out.includes(a[0].x)) out.push(a[0].x);
-  if (!out.length) out = [others[0]];
+  // v5.05 (Robert, GP 11/28 R10: "shouldn't Stick Talk show up?"): the next horse on board chance is always a challenger, so the
+  // comparison never skips the #2 on chance while showing horses rated below it.
+  if (!out.includes(others[0])) out.unshift(others[0]);
   // v4.86: the third horse on board chance joins when it has a sharp recent work. Third-choice horses with one won
   // clearly more often than third-choice horses without, in both halves, and the board chance underrated them.
   const ranked = live.slice().sort((a, b) => (pc(b) || 0) - (pc(a) || 0));
@@ -8169,11 +8196,41 @@ function challengersOf(rs, sel){
   const mk = x => { const q = parseOdds(x.mlOddsStr); return (q && tot) ? (1 / q) / tot : null; };
   let kept = out.filter(x => { const m = mk(x); return m == null || m > 0.08; });
   if (!kept.length){ const alt = others.find(x => { const m = mk(x); return m != null && m > 0.08; }); kept = [alt || others[0]]; }
+  kept.sort((a, b) => (pc(b) || 0) - (pc(a) || 0));
   return kept.slice(0, 4);
 }
 function overLineHTML(rs, sel){
   const c = challengersOf(rs, sel); if (!c.length) return '';
-  return `<div class="hhd-over">Over ${c.map(h => `#${escHtml(h.post || '?')} ${escHtml(h.horse)}`).join(' \u00b7 ')}</div>`;
+  // v5.04 (GP 11/28 R8, AI(2) picked #1 R Island Jewel): a challenger with strong figures but off 60+ days, stretching out or tiring late is marked doubtful
+  const dq = h => { try { const d = doubtfulFigureHorse(rs, h); return d ? ` <span class="hhd-dq">(doubtful: ${escHtml(d.join(', '))})</span>` : ''; } catch(e){ return ''; } };
+  return `<div class="hhd-over">Over ${c.map(h => `#${escHtml(h.post || '?')} ${escHtml(h.horse)}${dq(h)}`).join(' \u00b7 ')}</div>`;
+}
+
+// v5.02 (Robert: AI(2)'s "Quick View" reads better). Horses ranked by the board's chance. Each row: the three numbers, a thick bar for
+// AI(1)'s chance, a thin bar for AI(2)'s share when AI(2) is loaded, and a tick for the morning-line share, on a fixed 0-60% scale.
+function raceChanceChartHTML(rs, sel){
+  const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x)); if (live.length < 2) return '';
+  const pc = chanceOf(rs);
+  const tot = live.reduce((a, x) => { const q = parseOdds(x.mlOddsStr); return a + (q ? 1 / q : 0); }, 0);
+  const mk = x => { const q = parseOdds(x.mlOddsStr); return (q && tot) ? (1 / q) / tot : null; };
+  const a2on = (typeof ai2Ready === 'function') && ai2Ready();
+  const sh = x => { try { return a2on ? ai2ShareOf(rs, x) : null; } catch(e){ return null; } };
+  const rows = live.slice().sort((a, b) => (pc(b) || 0) - (pc(a) || 0));
+  const all = rows.flatMap(x => [pc(x) || 0, mk(x) || 0, sh(x) || 0]);
+  const top = Math.max(0.6, Math.ceil(Math.max(...all) / 0.15) * 0.15); const W = v => Math.min(100, v / top * 100).toFixed(1);
+  const f = v => v == null ? '—' : (v * 100).toFixed(1) + '%';
+  const grid = [1, 2, 3].map(i => `<div class="qv-grid" style="left:${(i * 25).toFixed(0)}%"></div>`).join('');
+  const body = rows.map(h => {
+    const c = pc(h), m = mk(h), z = sh(h);
+    // v5.09 (Robert: "market over vs chance?"): chance 10+ points above the morning-line share is marked as value
+    const vl = (c != null && m != null && c - m >= 0.10) ? `<span class="qv-val">VALUE +${Math.round((c - m) * 100)}</span>` : '';
+    return `<div class="qv-row"><div class="qv-top"><a href="#" class="pp-link qv-name" data-pp-race="${escAttr(String(rs.race).trim())}" data-pp-horse="${escAttr(h.horse)}">#${escHtml(h.post || '?')} ${escHtml(h.horse)}</a>${h === sel ? '<span class="qv-pk">PICK</span>' : ''}${vl}`
+      + `<span class="qv-n qv-c1">${c ? f(c) : '—'}</span>${a2on ? `<span class="qv-n qv-c2">${f(z)}</span>` : ''}<span class="qv-n qv-cm">${f(m)}</span></div>`
+      + `<div class="qv-track">${grid}${c ? `<div class="qv-b1" style="width:${W(c)}%"></div>` : ''}${z != null ? `<div class="qv-b2" style="width:${W(z)}%"></div>` : ''}${m != null ? `<div class="qv-tk" style="left:${W(m)}%"></div>` : ''}</div></div>`;
+  }).join('');
+  const ax = [0, 1, 2, 3, 4].map(i => `<span>${Math.round(top * 25 * i)}%</span>`).join('');
+  return `<div class="qv"><div class="qv-h">QUICK VIEW</div><div class="qv-leg"><span><i class="qv-s1"></i>AI(1) Chance</span>${a2on ? '<span><i class="qv-s2"></i>AI(2) Share</span>' : ''}<span><i class="qv-st"></i>Market</span></div>${body}<div class="qv-ax">${ax}</div>`
+    + `<div class="qv-ft">Market is the morning-line share. VALUE marks a chance 10 or more points above it.${a2on ? ' AI(2) Share is its relative model strength, not a win chance.' : ''}</div></div>`;
 }
 function compareTableHTML(rs, sel){
   if (!sel) return '';
@@ -8214,6 +8271,84 @@ function compareTableHTML(rs, sel){
     + (notes.length ? `<div class="cmp-n"><b>Loss signs:</b> ${notes.join(' \u00b7 ')}</div>` : '')
     + (sg ? `<div class="cmp-n"><b>\u2605 Strong sign:</b> ${escHtml(sg)}</div>` : '')
     + `</div>`;
+}
+// v5.05 (Robert, GP 11/28 R10 Conviction: "why no bet is not clear"): with no bet, say which win-bet rules the pick
+// falls short of and by how much, instead of a bare "no qualifying win bet (tier 6)". Display only; no rule changes.
+function noBetReason(rs, h){
+  if (!h) return '';
+  const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x));
+  const lab = x => '#' + (x.post || '?') + ' ' + x.horse;
+  const R = []; const o = h.decimalOdds != null ? h.decimalOdds - 1 : null; const mlS = h.mlOddsStr || '?';
+  let t = null; try { t = winTier(rs); } catch(e){}
+  let mlSaid = false;
+  if (t && t.h === h && t.down && t.what){
+    let w = String(t.what).replace(/^downgraded from Tier \d+ \([^)]*\):\s*/, '').replace(/^no win bet:\s*/i, '');
+    if (/under 2-1/.test(w)){ w = 'morning line ' + mlS + ' is under the 2-1 its ratings need'; mlSaid = true; }
+    R.push(w);
+  } else if (!t || t.t >= 5) R.push('its ratings fall short of a standard win bet');
+  let chm = null; try { chm = rscsChances(rs); } catch(e){}
+  if (chm){
+    const by = live.slice().sort((a, b) => (chm.get(b) || 0) - (chm.get(a) || 0)); const tot = live.reduce((a, x) => a + (chm.get(x) || 0), 0) || 1;
+    if (by[0] === h && by[1]){
+      const gap = Math.round(((chm.get(h) || 0) - (chm.get(by[1]) || 0)) / tot * 100);
+      if (gap < 30) R.push('leads ' + lab(by[1]) + ' by ' + gap + ' chance points (30 needed)');
+      else if (h.decimalOdds != null && h.decimalOdds < 2.5) R.push('morning line ' + mlS + ' is under 3-2');
+    } else if (by[0] && by[0] !== h) R.push('not the board’s top chance (' + lab(by[0]) + ' is)');
+    const a2on = (typeof ai2Ready === 'function') && ai2Ready(); let a2 = null; try { a2 = a2on ? ai2ModelPick(rs) : null; } catch(e){}
+    if (a2on && a2 === h){
+      const pc = chm.get(h) || 0, sh = ai2ShareOf(rs, h); const need = [];
+      if (pc < 0.35) need.push('chance ' + Math.round(pc * 100) + '% (35% needed)');
+      if (sh != null && sh < 0.65) need.push('AI(2) share ' + Math.round(sh * 100) + '% (65% needed)');
+      if (need.length) R.push('both engines agree, but ' + need.join(' and '));
+    } else if (a2on && a2) R.push('AI(2) picks ' + lab(a2) + ' instead');
+  }
+  try {
+    const rt = String((live[0] || {}).ai3RaceType || '').toUpperCase();
+    if (!mlSaid && ['A', 'AO', 'N', 'NO', 'R'].includes(rt) && o != null && o < 2) R.push('morning line ' + mlS + ' is under the 2-1 an allowance bet needs');
+  } catch(e){}
+  return R.join(' · ');
+}
+// v5.08: STRONGEST = a standard win bet, or a bet with 40%+ chance and a 20+ point lead on chance. Everything else that is a bet is STANDARD.
+function betStrength(rs, h){
+  try { const pl = racePlan(rs); if (pl && pl.win && pl.v && pl.v.h === h) return 'STRONGEST';
+    const ch = rscsChances(rs); const lv = (rs.horses || []).filter(x => !isScratchedNow(rs, x)); const tt = lv.reduce((a, x) => a + (ch.get(x) || 0), 0); if (!tt) return 'STANDARD';
+    const by = lv.slice().sort((a, b) => (ch.get(b) || 0) - (ch.get(a) || 0)); const c = (ch.get(h) || 0) / tt, c2 = by[1] ? (ch.get(by[1]) || 0) / tt : 0;
+    return (by[0] === h && c >= 0.40 && c - c2 >= 0.20) ? 'STRONGEST' : 'STANDARD'; } catch(e){ return 'STANDARD'; }
+}
+function oddsFrac(x){
+  const L = [[1,5],[1,4],[2,5],[1,2],[3,5],[4,5],[1,1],[6,5],[7,5],[3,2],[8,5],[9,5],[2,1],[5,2],[3,1],[7,2],[4,1],[9,2],[5,1],[6,1],[7,1],[8,1],[10,1],[12,1],[15,1],[20,1],[30,1],[50,1]];
+  let b = L[0], d = 1e9; for (const q of L){ const e = Math.abs(Math.log((q[0] / q[1]) + 0.01) - Math.log(x + 0.01)); if (e < d){ d = e; b = q; } } return b[0] + '-' + b[1];
+}
+// v5.10 (Robert: "it's the disagreement races that should require focus"): a PASS that a scratch could turn into a bet, or a
+// disagreement where AI(2)'s horse is value. Before the scratch feed is loaded it reads "decided after scratches"; after it, the
+// board has already re-run, so the line says the race was rechecked. The AI(2) value case is a watch note only, never a bet.
+function worthALook(rs, fsh, a2){
+  const out = []; const fed = !!(window.__lastFeedText);
+  try {
+    const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x));
+    const ch = rscsChances(rs); const tt = live.reduce((a, x) => a + (ch.get(x) || 0), 0) || 1; const c = x => (ch.get(x) || 0) / tt;
+    const by = live.slice().sort((a, b) => c(b) - c(a));
+    const pl = racePlan(rs);
+    if (pl && pl.checkHeld && pl.checkHeld.h){
+      const h = pl.checkHeld.h; const k = preBetChecks(rs, h); const f = k.failed || [];
+      const runners = f.find(x => /^\d+ runners$/.test(x)); const toss = f.find(x => /^toss-up/.test(x));
+      const shortOrLow = f.some(x => /under 3-2|ranks \d+\w* on the board/i.test(x));
+      if (!shortOrLow && ((runners && live.length <= 10 && f.length === 2) || (toss && f.length <= 2)))
+        out.push({kind: 'held', text: '#' + (h.post || '?') + ' ' + h.horse + ' is held by ' + (runners && f.length === 2 ? 'the field size (' + runners + ')' : 'a toss-up with #' + ((by[1] === h ? by[0] : by[1]) || {}).post) + '; a scratch could make it a bet'});
+    }
+    const t1 = by[0], t2 = by[1];
+    if (t1 && t2 && (t1.ppRaces || []).length && t1.decimalOdds != null && t1.decimalOdds >= 2.5 && !readinessVeto(t1)){
+      const g = c(t1) - c(t2); if (g >= 0.25 && g < 0.30) out.push({kind: 'clear', text: '#' + (t1.post || '?') + ' ' + t1.horse + ' leads by ' + Math.floor(g * 100) + ' chance points, short of the 30 a clear-leader bet needs'});
+    }
+    if (a2 && a2 !== fsh){
+      const mlTo1 = a2.decimalOdds != null ? a2.decimalOdds - 1 : null;
+      if (c(a2) >= 0.25 && mlTo1 != null && mlTo1 >= 3) out.push({kind: 'watch', text: 'AI(2)’s #' + (a2.post || '?') + ' ' + a2.horse + ' has a ' + Math.round(c(a2) * 100) + '% chance at ' + oddsFrac(mlTo1) + ' on the morning line'});
+    }
+  } catch(e){}
+  if (!out.length) return '';
+  const lines = out.map(o => o.kind === 'watch' ? '<div class="hhd-wl-w"><b>WATCH · your call:</b> ' + escHtml(o.text) + '.</div>'
+    : '<div class="hhd-wl-c"><b>' + (fed ? 'Rechecked after scratches — still PASS:' : 'WORTH A LOOK · decided after scratches:') + '</b> ' + escHtml(o.text) + '.</div>').join('');
+  return '<div class="hhd-wl">' + lines + '</div>';
 }
 function hhDecision(html, rs){
   const t = document.createElement('template'); t.innerHTML = html; const root = t.content.firstElementChild;
@@ -8274,21 +8409,29 @@ function hhDecision(html, rs){
     let rv = ''; try { rv = fsh ? readinessVeto(fsh) : ''; } catch(e){}
     if (c0 && c0.hold) __why = c0.failed.join(' · ');
     else if (rv) __why = rv;
-    else __why = 'no qualifying win bet' + (__tN ? ' (tier ' + __tN + ')' : '');
+    else { let nr = ''; try { nr = noBetReason(rs, fsh); } catch(e){} __why = nr || 'no win-bet rule is met'; }
   }
   let __sg = ''; try { __sg = pickStrongSign(rs, fsh); } catch(e){}
   return `<div class="hhd hhd-${cls}${isFts ? ' hhd-fts' : ''}${livePass ? ' hhd-livepass' : ''} race-anchor-target" id="pick-r${escAttr(race)}">`
     + `<div class="hhd-r1"><span class="hhd-chip">RACE ${escHtml(race)}</span><span class="hhd-sub">${escHtml(sub)}</span><span class="hhd-badge ${__betNow ? 'hhd-badge-bet' : 'hhd-badge-pass'}">${__betNow ? 'BET' : 'PASS'}</span></div>`
     + (__a2on && fsh && !isFts ? `<div class="hhd-agree ${__a2 === fsh ? 'ag-yes' : 'ag-no'}">${__a2 === fsh ? 'AGREEMENT' : 'DISAGREEMENT'} \u2014 ${__betNow ? 'BET' : 'PASS'}</div>` : '')
-    + `<div class="hhd-lab">${__betNow ? (fragileOn(rs, fsh) ? 'CAUTIOUS BET \u00b7 FRAGILE FAVOURITE' : 'BET SELECTION') : 'TOP PICK'}</div>`
+    + `<div class="hhd-lab">${__betNow ? (fragileOn(rs, fsh) ? 'CAUTIOUS BET \u00b7 FRAGILE FAVOURITE' : (betStrength(rs, fsh) === 'STRONGEST' ? 'STRONGEST BET \u00b7 TO WIN' : 'STANDARD BET \u00b7 TO WIN')) : 'TOP PICK'}</div>`
     + `<div class="hhd-pick"><span class="hhd-no">#${escHtml(m[2])}</span><a href="#" class="pp-link hhd-name" data-pp-race="${escAttr(race)}" data-pp-horse="${escAttr(nm)}">${escHtml(nm)}</a><span class="hhd-ml">${escHtml(m[4])}</span></div>`
     + (fsh && !isFts ? overLineHTML(rs, fsh) : '')
     + (fsh && !isFts ? `<div class="hhd-eng"><div><b>AI(1):</b> #${escHtml(fsh.post || '?')} ${escHtml(fsh.horse)} \u00b7 ${__betNow ? 'BET' : 'PASS'}</div>`
         + `<div><b>AI(2):</b> ${__a2on ? (__a2 ? '#' + escHtml(__a2.post || '?') + ' ' + escHtml(__a2.horse) : 'no pick') : 'not loaded'}</div>`
         + `<div>${__betNow ? '<b>Approved bet:</b> #' + escHtml(fsh.post || '?') + ' ' + escHtml(fsh.horse) : '<b>No approved win bet.</b>'}</div></div>` : '')
     + `<div class="hhd-reason"><b>${__betNow ? 'Wager support' : 'Why no win bet'}:</b> ${escHtml(__why)}</div>`
+    + (!__betNow && fsh && !isFts ? worthALook(rs, fsh, __a2) : '')
     + (fsh && !isFts ? (() => { try { const pc = chanceOf(rs)(fsh); const lv = (rs.horses || []).filter(x => !isScratchedNow(rs, x)); const tot = lv.reduce((a, x) => { const q = parseOdds(x.mlOddsStr); return a + (q ? 1 / q : 0); }, 0); const o = parseOdds(fsh.mlOddsStr); const mk = (o && tot) ? (1 / o) / tot : null;
-        return `<div class="hhd-supp">Chance ${pc != null ? Math.round(pc * 100) + '%' : '\u2014'} \u00b7 Market ${mk != null ? Math.round(mk * 100) + '%' : '\u2014'}${__a2on ? (__a2 === fsh ? ' \u00b7 AI(2) #1' : ' \u00b7 AI(2) prefers #' + escHtml((__a2 && __a2.post) || '?')) : ''}</div>`; } catch(e){ return ''; } })() : '')
+        // v4.99 (Robert: "AI(1) chance #1 vs #2 as useful information"): the gap between the board's top two chances.
+        // Under 10 points the top two have won about equally often; 20+ points and the top horse has won about half its races.
+        const fn = chanceOf(rs); const byC = lv.slice().sort((a, b) => (fn(b) || 0) - (fn(a) || 0)); const c1 = byC[0], c2 = byC[1];
+        const gp = (c1 && c2 && fn(c1) != null && fn(c2) != null) ? Math.round((fn(c1) - fn(c2)) * 100) : null;
+        const gapTxt = gp == null ? '' : ` \u00b7 Chance #1 vs #2: ${Math.round(fn(c1) * 100)}% vs ${Math.round(fn(c2) * 100)}% (#${escHtml((c2 === fsh ? c1 : c2).post || '?')} ${escHtml((c2 === fsh ? c1 : c2).horse)}), gap ${gp} \u2014 ${gp < 10 ? 'close' : gp < 20 ? 'moderate' : gp < 30 ? 'wide' : 'clear'}`;
+        // v5.08 (Robert: "tell me when the morning line is higher than the horse's chance suggests"): the fair price from the board's chance beside the morning line
+        let fairTxt = ''; if (pc != null && pc > 0 && o){ const fair = (1 - pc) / pc, mlTo1 = o - 1; fairTxt = ` \u00b7 Fair price ${oddsFrac(fair)} vs ML ${oddsFrac(mlTo1)}` + (mlTo1 >= fair * 1.5 ? ' \u2014 big overlay' : mlTo1 > fair ? ' \u2014 overlay' : ' \u2014 no overlay'); }
+        return `<div class="hhd-supp">Chance ${pc != null ? Math.round(pc * 100) + '%' : '\u2014'}${fairTxt} \u00b7 Market ${mk != null ? Math.round(mk * 100) + '%' : '\u2014'}${__a2on ? (__a2 === fsh ? ' \u00b7 AI(2) #1' : ' \u00b7 AI(2) prefers #' + escHtml((__a2 && __a2.post) || '?')) : ''}${gapTxt}</div>`; } catch(e){ return ''; } })() : '')
     + (__betNow ? xb : '')
     + `<a href="#" class="hhd-cmpbtn race-jump" data-goto-facts="${escAttr(race)}">Race Facts · Full comparison ▸</a>`
     + (fsh && !isFts && figurePickOf(rs) === fsh ? lossBoxHTML(rs, fsh) : (__sg ? `<div class="hhd-sg"><b>★ Strong sign:</b> ${escHtml(__sg)}</div>` : ''))
@@ -8316,7 +8459,7 @@ function hhLayoutFacts(){
     let body = `<div class="hhf-body"><div class="hhf-head">${rl ? escHtml(rl.textContent.replace(/\s+/g, ' ').replace(/\s*\u00b7?\s*Board pick.*$/, '')) : 'Race ' + escHtml(race)}</div>`
       + (el.querySelector('.dc-type') ? el.querySelector('.dc-type').outerHTML : '')
       + `<div class="hhf-links"><a href="#" class="race-jump" data-goto-pick="${escAttr(race)}">\u25c2 Decision</a> <a href="#" class="race-jump" data-goto-card="${escAttr(race)}">Full field \u25b8</a></div>`;
-    try { const rsC = (window.__ccRaceSummaries || []).find(r => String(r.race).trim() === race); const selC = rsC ? finalSelection(rsC) : null; if (selC && (selC.ppRaces || []).length) body += compareTableHTML(rsC, selC); } catch(e){}
+    try { const rsC = (window.__ccRaceSummaries || []).find(r => String(r.race).trim() === race); const selC = rsC ? finalSelection(rsC) : null; if (rsC) body += raceChanceChartHTML(rsC, selC); if (selC && (selC.ppRaces || []).length) body += compareTableHTML(rsC, selC); } catch(e){}
     let oldRoot = null; if (old[race]){ const t = document.createElement('template'); t.innerHTML = old[race]; oldRoot = t.content.firstElementChild; }
     if (oldRoot){
       const keep = [];
@@ -8481,7 +8624,7 @@ function overbetByData(rs, h){
   } catch(e){ return false; }
 }
 let __xbGuard = false;
-function xbWord(x){ return x.type === 'FIGURE' ? 'FIGURE LEADER' : x.type === 'ALLOWANCE' ? 'ALLOWANCE PICK' : x.type === 'BOTH' ? 'BOTH ENGINES' : 'VALUE DROPPER'; }
+function xbWord(x){ return x.type === 'FIGURE' ? 'FIGURE LEADER' : x.type === 'ALLOWANCE' ? 'ALLOWANCE PICK' : x.type === 'BOTH' ? 'BOTH ENGINES' : x.type === 'CLEAR' ? 'CLEAR LEADER' : 'VALUE DROPPER'; }
 function xbLow(x){ return xbWord(x).toLowerCase(); }
 function extraBets(rs){
   // v4.54: no extra bets in a vetoed race. v4.76: except that a maiden special weight race may carry the both-engine bet (strong two-engine picks there won 52%, 21 races, $1.10; maiden special weight picks overall win 27%)
@@ -8523,6 +8666,18 @@ function extraBets(rs){
         }
       }
     } catch(e){}
+    // v5.00 (Robert, 25 Nov: test the chance #1 vs #2 gap): in a race with no other bet, the board's #1 on chance is a win bet when it leads #2 by
+    // 30 points or more and its morning line is 3-2 or longer. Pool: 80 such races, won 46%, both halves profitable. Shorter prices won more often but lost money.
+    try {
+      if (!__mswOnly && !tierH && !out.length){
+        const chm = rscsChances(rs); const by = live.slice().sort((a, b) => (chm.get(b) || 0) - (chm.get(a) || 0));
+        const h = by[0], h2 = by[1];
+        if (h && h2 && (h.ppRaces || []).length && !readinessVeto(h) && h.decimalOdds != null && h.decimalOdds >= 2.5){
+          const tot = live.reduce((a, x) => a + (chm.get(x) || 0), 0) || 1; const gap = ((chm.get(h) || 0) - (chm.get(h2) || 0)) / tot;
+          if (gap >= 0.30) out.push({type: 'CLEAR', h, tal: (m.get(h) || {}).tally || 0, gap});
+        }
+      }
+    } catch(e){}
     try { const chm = rscsChances(rs); out.sort((a, b) => ((a.type === 'FIGURE') ? 0 : 1) - ((b.type === 'FIGURE') ? 0 : 1) || ((chm.get(b.h) || -1) - (chm.get(a.h) || -1))); } catch(e){}
     const kept = out.filter(x => { const c = preBetChecks(rs, x.h); return !(c && c.hold); }); rs.__heldXb = out.length > kept.length ? out.filter(x => !kept.includes(x)) : null;
     return kept;
@@ -8531,12 +8686,192 @@ function extraBets(rs){
 function extraBetsHTML(rs){
   const L = extraBets(rs); if (!L.length) return '';
   return L.map(x => x.type === 'BOTH'
-    ? `<div class="xbet xb-fig"><b>BET \u2014 BOTH ENGINES: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)}</b> <span class="conf-why">(AI(1) and AI(2) pick the same horse: chance ${Math.round(100 * x.pc)}%, AI(2) share ${Math.round(100 * x.sh)}%) \u00b7 picks like this won about half the time</span></div>`
+    ? `<div class="xbet xb-fig"><b>BET \u2014 BOTH ENGINES: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)}</b> <span class="conf-why">(AI(1) and AI(2) pick the same horse: chance ${Math.round(100 * x.pc)}%, AI(2) share ${Math.round(100 * x.sh)}%)</span></div>`
+    : x.type === 'CLEAR'
+    ? `<div class="xbet xb-fig"><b>BET \u2014 CLEAR LEADER: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)}</b> <span class="conf-why">(the board's top chance by ${Math.round(100 * x.gap)} points over the next horse)</span></div>`
     : x.type === 'ALLOWANCE'
-    ? `<div class="xbet xb-fig"><b>BET \u2014 ALLOWANCE PICK: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)} at 2-1 or higher</b> <span class="conf-why">(the top pick in an allowance race) \u00b7 picks like this won 41%</span></div>`
+    ? `<div class="xbet xb-fig"><b>BET \u2014 ${/^NO?$/.test(String(x.h.ai3RaceType || '').toUpperCase()) ? 'STAKES' : 'ALLOWANCE'} PICK: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)} at 2-1 or higher</b> <span class="conf-why">(the top pick in ${/^NO?$/.test(String(x.h.ai3RaceType || '').toUpperCase()) ? 'a stakes' : 'an allowance'} race)</span></div>`
     : x.type === 'FIGURE'
-    ? `<div class="xbet xb-fig"><b>BET \u2014 FIGURE LEADER: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)}</b> <span class="conf-why">(best 3-race average, case ${x.tal > 0 ? '+' : ''}${x.tal}, small field) \u00b7 picks like this won 44%</span></div>`
-    : `<div class="xbet xb-val"><b>BET \u2014 VALUE DROPPER: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)}</b> <span class="conf-why">(dropping in class, fair odds shorter than its morning line) \u00b7 a long-price bet: wins about 1 in 5, but has paid well</span></div>`).join('');
+    ? `<div class="xbet xb-fig"><b>BET \u2014 FIGURE LEADER: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)}</b> <span class="conf-why">(best 3-race average, case ${x.tal > 0 ? '+' : ''}${x.tal}, small field)</span></div>`
+    : `<div class="xbet xb-val"><b>BET \u2014 VALUE DROPPER: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)}</b> <span class="conf-why">(dropping in class, fair odds shorter than its morning line) \u00b7 a long-price bet</span></div>`).join('');
+}
+
+/* ========== HorseRacing v6.0 CONSENSUS EDGE (2 Dec 2026) ==========
+   Probability-first selection. One pipeline, not parallel bet types.
+
+   Candidate = the board's chance #1.
+   A win bet requires the checklist below. Figure-favourite status is an
+   UPGRADE when it coincides with the candidate — not a separate path.
+
+   Checklist (must pass for any win bet):
+     1. Readable race
+     2. Chance #1 with gap ≥ 12 pts over #2 (harder than toss-up, softer than CLEAR 30)
+     3. Case tally ≥ +1
+     4. Rank-score in top 3 (top 2 in fields of 7 or fewer)
+     5. Pre-bet checks: 0–1 fails (and not a pure toss-up / 4th-on-chance)
+     6. AI(2) agrees when available, OR AI(2) not ready
+     7. Morning line not under 6-5 (short prices won often, lost money)
+
+   Tier:
+     STRONG  = checklist + figure favourite + definitive conditions
+     SOLID   = checklist alone
+     BET     = figure favourite only, checklist soft-fail on gap/tally only
+     PASS    = otherwise
+*/
+const __ceCache = new WeakMap();
+function consensusEdge(rs){
+  if (__ceCache.has(rs)) return __ceCache.get(rs);
+  const out = {ok: false, tier: 'PASS', h: null, why: '', checks: [], fails: [], gap: 0, pc: 0, tal: 0, figFav: false};
+  try {
+    const live = (rs.horses || []).filter(h => !isScratchedNow(rs, h));
+    if (live.length < 3){ out.why = 'field too small'; __ceCache.set(rs, out); return out; }
+
+    // 1. Readable
+    const un = raceUnreadable(rs);
+    if (un && un.unreadable){
+      out.fails.push('UNREADABLE: ' + (un.why || []).join('; '));
+      out.why = out.fails[0];
+      __ceCache.set(rs, out); return out;
+    }
+    out.checks.push('readable');
+
+    // Chance ordering
+    const ch = rscsChances(rs);
+    const by = live.slice().sort((a, b) => (ch.get(b) || 0) - (ch.get(a) || 0));
+    const h = by[0], h2 = by[1];
+    if (!h){ out.why = 'no chance leader'; __ceCache.set(rs, out); return out; }
+    out.h = h;
+    const tot = by.reduce((s, x) => s + (ch.get(x) || 0), 0) || 1;
+    const gap = ((ch.get(h) || 0) - (ch.get(h2) || 0)) / tot;
+    const pc = ch.get(h) || 0;
+    out.gap = gap; out.pc = pc;
+
+    // 2. Gap
+    if (gap < 0.12){
+      out.fails.push('no separation: top two within ' + Math.max(1, Math.round(gap * 100)) + ' pts on chance');
+    } else {
+      out.checks.push('gap +' + Math.round(gap * 100) + ' pts');
+    }
+
+    // 3. Case tally
+    const tal = ((rscsMap(rs).get(h) || {}).tally || 0);
+    out.tal = tal;
+    if (tal < 1){
+      out.fails.push('case tally ' + (tal > 0 ? '+' : '') + tal + ' (need +1)');
+    } else {
+      out.checks.push('case +' + tal);
+    }
+
+    // 4. Rank-score position
+    const rf = rankedField(rs, []);
+    const rRank = rf.findIndex(r => r.h === h) + 1;
+    const needTop = live.length <= 7 ? 2 : 3;
+    if (rRank < 1 || rRank > needTop){
+      out.fails.push('rank-score #' + (rRank || '?') + ' (need top ' + needTop + ')');
+    } else {
+      out.checks.push('rank-score #' + rRank);
+    }
+
+    // 5. Pre-bet checks (reuse their measured gate)
+    let pbFails = [];
+    try {
+      const c = preBetChecks(rs, h);
+      if (c && c.failed && c.failed.length) pbFails = c.failed.slice();
+      // Treat hold as fail for consensus even if only short-price
+      if (c && c.hold) pbFails = pbFails.length ? pbFails : ['pre-bet hold'];
+    } catch(e){}
+    // Allow at most 1 soft fail from pre-bet IF it is only the short-price note;
+    // hard fails (toss-up, 4th on chance, 2+ structural) kill.
+    const hardPb = pbFails.filter(f => !/under 3-2|morning line/.test(String(f)));
+    if (hardPb.length >= 1 || pbFails.length >= 2){
+      out.fails.push('pre-bet: ' + pbFails.slice(0, 2).join('; '));
+    } else {
+      out.checks.push(pbFails.length ? 'pre-bet soft' : 'pre-bet clean');
+    }
+
+    // 6. AI(2) agreement
+    let a2ok = true;
+    try {
+      if (typeof ai2Ready === 'function' && ai2Ready()){
+        const o2 = ai2ModelPick(rs);
+        if (o2 && o2 !== h){
+          a2ok = false;
+          out.fails.push('AI(2) ranks #' + (o2.post || '?') + ' ' + o2.horse + ' first');
+        } else {
+          out.checks.push('AI(2) agrees');
+        }
+      } else {
+        out.checks.push('AI(2) not loaded');
+      }
+    } catch(e){ out.checks.push('AI(2) n/a'); }
+
+    // 7. Price floor (6-5 = 1.2 decimal excess → decimalOdds >= 2.2)
+    const ml = parseOdds(h.mlOddsStr);
+    if (ml != null && ml < 1.2){
+      out.fails.push('morning line ' + (h.mlOddsStr || '') + ' under 6-5');
+    } else if (ml != null) {
+      out.checks.push('ML ' + (h.mlOddsStr || oddsFrac(ml)));
+    }
+
+    // Figure-favourite upgrade
+    let figFav = false;
+    try {
+      const p = pickFor(rs);
+      figFav = !!(p && !p.none && p.line === 'primary' && p.h === h && !(pickPassReasons(p.h) || []).length);
+    } catch(e){}
+    out.figFav = figFav;
+    if (figFav) out.checks.push('figure favourite');
+
+    // Decision
+    if (out.fails.length){
+      out.ok = false;
+      out.tier = 'PASS';
+      out.why = out.fails.join(' · ');
+      // Soft path: figure favourite alone can still be conditional BET if only gap/tally failed
+      if (figFav){
+        const onlySoft = out.fails.every(f => /no separation|case tally|morning line under/.test(f));
+        if (onlySoft && a2ok){
+          out.ok = true;
+          out.tier = 'BET';
+          out.why = 'figure favourite; consensus soft: ' + out.fails.join(' · ');
+        }
+      }
+    } else {
+      out.ok = true;
+      if (figFav){
+        let definitive = false;
+        try { definitive = !!(playTier(rs, h) && playTier(rs, h).ok); } catch(e){}
+        if (definitive){
+          out.tier = 'STRONG';
+          out.why = 'consensus + figure favourite definitive (chance ' + Math.round(pc * 100) + '%, gap +' + Math.round(gap * 100) + ', case +' + tal + ')';
+        } else {
+          out.tier = 'BET';
+          out.why = 'consensus + figure favourite (chance ' + Math.round(pc * 100) + '%, gap +' + Math.round(gap * 100) + ')';
+        }
+      } else {
+        out.tier = 'SOLID';
+        out.why = 'consensus leader (chance ' + Math.round(pc * 100) + '%, gap +' + Math.round(gap * 100) + ', case +' + tal + ') — not the figure favourite';
+      }
+    }
+  } catch(e){
+    out.why = 'consensus error: ' + (e && e.message ? e.message : e);
+  }
+  __ceCache.set(rs, out);
+  return out;
+}
+function consensusHTML(rs){
+  try {
+    const c = consensusEdge(rs);
+    if (!c) return '';
+    const head = c.ok
+      ? '<b>Consensus:</b> ' + (c.tier === 'STRONG' ? 'DEFINITIVE' : c.tier === 'SOLID' ? 'SOLID' : 'CONDITIONAL')
+      : '<b>Consensus:</b> NO BET';
+    const horse = c.h ? (' #' + (c.h.post || '?') + ' ' + escHtml(c.h.horse)) : '';
+    const bits = [];
+    if (c.checks && c.checks.length) bits.push('<span style="color:#2E6E45">' + c.checks.map(escHtml).join(' · ') + '</span>');
+    if (c.fails && c.fails.length) bits.push('<span style="color:#8B2A2A">' + c.fails.map(escHtml).join(' · ') + '</span>');
+    return '<div class="ss-l">' + head + horse + (c.why ? ' — ' + escHtml(c.why) : '') + (bits.length ? '<br>' + bits.join('<br>') : '') + '</div>';
+  } catch(e){ return ''; }
 }
 
 function raceUnreadable(rs){
@@ -8568,204 +8903,35 @@ function preBetChecks(rs, h){
     const lm = live.filter(x => x.decimalOdds); const tot = lm.reduce((t, x) => t + 1 / x.decimalOdds, 0);
     const mk = (h.decimalOdds && tot) ? (1 / h.decimalOdds) / tot : null; const pc = rscsChances(rs).get(h);
     if (mk != null && pc != null && pc < mk) failed.push('chance below its morning-line share');
-    if (a2r){ const o2 = ai2ModelPick(rs); if (o2 && o2 !== h) failed.push('AI(2) picks #' + (o2.post || '?') + ' ' + o2.horse); }
+    // v4.98: AI(2) disagreeing is no longer a pre-bet check. Across AI(2)'s 593-race replay, AI(1)'s win plays did as well
+    // when AI(2) disagreed as when it agreed, in both halves, and AI(1)'s pick beat AI(2)'s in most disagreements.
+    // The disagreement is still shown on the Decisions card.
     if (live.length >= 9) failed.push(live.length + ' runners');
     const A = (forAgainst(rs, h).A || []); if (A.length >= 3) failed.push(A.length + ' against items (' + A.join('; ') + ')');   // v4.94: name them, so they are not confused with the loss signs
-    const t = String((live[0] || {}).ai3RaceType || '').toUpperCase(); if (t === 'S') failed.push('maiden special weight'); else if (['C', 'CO'].includes(t)) failed.push('claiming race');
+    const t = String((live[0] || {}).ai3RaceType || '').toUpperCase(); if (t === 'S') failed.push('maiden special weight'); else if (t === 'C' || (t === 'CO' && h.entryTag)) failed.push(t === 'CO' ? 'entered for the tag in an optional claimer' : 'claiming race');
+    // v5.03 (Robert's optional-claimer notes): a protected horse (no tag) in an optional claimer is not a claiming-race risk. In the pool, protected
+    // Picks in optional claimers won 59% (both halves profitable); tagged runners won 9% against 12% implied, and tagged top-figure horses 7% against 16%.
   } catch(e){} finally { __chkGuard = false; }
   // v4.85 (Robert, 20 Nov: Sum of Success at 4-5 "too low to bet"): a morning line under 3-2 holds the win bet on its own.
   // Picks at that price won often but lost money in both halves of the pool; 3-2 or longer returned a profit.
   let short = false; try { const o = parseOdds(h.mlOddsStr); if (o != null && o < 2.5){ short = true; failed.unshift('morning line ' + h.mlOddsStr + ', under 3-2'); } } catch(e){}
-  const out = {failed, hold: short || failed.length >= 2}; rs.__chk[key] = out; return out;
-}
-/* ========== HorseRacing v5.2 UNIFIED RANKING (25 Nov 2026) ==========
-   One score drives the pick. Higher is better.
-   Components (field-relative 0-1):
-     form  - last-3 figure average
-     class - competitive at today's level
-     case  - For minus Against tally
-     pace  - early-speed suitability
-     clean - demotion/fade/H2H/level penalties
-   Win bet only when unified #1 has a clear gap and clears quality gates.
-   Figure-favourite status becomes supporting evidence, not a separate bet source.
-*/
-const __urCache = new WeakMap();
-function unifiedFormPts(h, live){
-  const v = avg3Of(h);
-  if (v == null) return 0;
-  const vals = live.map(avg3Of).filter(x => x != null);
-  if (!vals.length) return 0;
-  const mx = Math.max(...vals), mn = Math.min(...vals);
-  if (mx === mn) return 0.5;
-  return (v - mn) / (mx - mn);
-}
-function unifiedClassPts(h){
-  try {
-    const cl = competitiveAtLevel(h);
-    if (!cl || !cl.lv) return 0.25;
-    if (cl.c === 0 && cl.lv >= 2) return 0;
-    if (h.classFitWon) return 1;
-    if (cl.lv >= 3 && cl.c / cl.lv >= 0.5) return 0.85;
-    if (cl.c > 0) return 0.55;
-    return 0.2;
-  } catch(e){ return 0.25; }
-}
-function unifiedCasePts(rs, h, live){
-  try {
-    const fa = forAgainst(rs, h);
-    const t = (fa.F || []).length - (fa.A || []).length;
-    const all = live.map(x => {
-      const f = forAgainst(rs, x);
-      return (f.F || []).length - (f.A || []).length;
-    });
-    const mx = Math.max(...all), mn = Math.min(...all);
-    if (mx === mn) return 0.5;
-    return (t - mn) / (mx - mn);
-  } catch(e){ return 0.5; }
-}
-function unifiedPacePts(h, live){
-  try {
-    const q = h.quirin;
-    if (q == null) return 0.4;
-    const qs = live.map(x => x.quirin).filter(x => x != null);
-    if (!qs.length) return 0.4;
-    const mx = Math.max(...qs), mn = Math.min(...qs);
-    if (mx === mn) return 0.5;
-    const rel = (q - mn) / (mx - mn);
-    return 0.35 + 0.65 * rel;
-  } catch(e){ return 0.4; }
-}
-function unifiedCleanPts(rs, h, live){
-  let p = 1;
-  try {
-    const d = demotionFlags(h, live) || [];
-    const f = fadeSignals(h, live) || [];
-    p -= 0.12 * d.length;
-    p -= 0.10 * f.length;
-  } catch(e){}
-  try {
-    if (typeof strongH2HLoss === 'function' && strongH2HLoss(rs, h)) p -= 0.25;
-  } catch(e){}
-  try {
-    const cl = competitiveAtLevel(h);
-    if (cl && cl.lv >= 2 && cl.c === 0) p -= 0.2;
-  } catch(e){}
-  return Math.max(0, p);
-}
-function unifiedScoreOf(rs, h, live){
-  const W = {form: 0.32, class: 0.20, case: 0.22, pace: 0.12, clean: 0.14};
-  const form = unifiedFormPts(h, live);
-  const cls  = unifiedClassPts(h);
-  const cas  = unifiedCasePts(rs, h, live);
-  const pace = unifiedPacePts(h, live);
-  const clean= unifiedCleanPts(rs, h, live);
-  const score = W.form*form + W.class*cls + W.case*cas + W.pace*pace + W.clean*clean;
-  return {score, form, cls, cas, pace, clean};
-}
-function unifiedRanked(rs){
-  if (__urCache.has(rs)) return __urCache.get(rs);
-  const live = (rs.horses || []).filter(h => !isScratchedNow(rs, h));
-  const rows = live.map(h => {
-    const u = unifiedScoreOf(rs, h, live);
-    return Object.assign({h}, u);
-  }).sort((a, b) => b.score - a.score || (parseOdds(a.h.mlOddsStr)||99) - (parseOdds(b.h.mlOddsStr)||99));
-  rows.forEach((r, i) => { r.rank = i + 1; r.gap = i === 0 && rows.length > 1 ? r.score - rows[1].score : 0; });
-  __urCache.set(rs, rows);
-  return rows;
-}
-function unifiedLeader(rs){
-  const rows = unifiedRanked(rs);
-  if (!rows.length) return null;
-  const top = rows[0];
-  const clear = rows.length === 1 || top.gap >= 0.06;
-  return {h: top.h, score: top.score, gap: top.gap, clear, rows, detail: top};
-}
-function unifiedPickHTML(rs){
-  try {
-    const u = unifiedLeader(rs);
-    if (!u) return '';
-    const d = u.detail;
-    const gapTxt = u.clear ? ('clear lead +' + u.gap.toFixed(2)) : ('narrow lead +' + u.gap.toFixed(2));
-    return `<div class="ss-l"><b>Unified rank #1:</b> #${escHtml(u.h.post||'?')} ${escHtml(u.h.horse)} · ${gapTxt}`
-      + ` · form ${(d.form*100)|0}% · class ${(d.cls*100)|0}% · case ${(d.cas*100)|0}% · pace ${(d.pace*100)|0}% · clean ${(d.clean*100)|0}%</div>`;
-  } catch(e){ return ''; }
-}
-
-/* ========== HorseRacing v5.1 pick-quality gates (24 Nov 2026) ==========
-   These rules change which horses become win bets, not just which ones are
-   displayed. Goal: fewer losers by refusing weak cases at the source.
-*/
-function caseTallyOf(rs, h){
-  try { return ((rscsMap(rs).get(h) || {}).tally || 0); } catch(e){ return 0; }
-}
-function strongH2HLoss(rs, h){
-  // True when another horse still in today's field beat this one on a
-  // comparable surface/distance. Used as a hard veto on non-STRONG tiers.
-  try {
-    if (typeof topPickH2HContext === 'function'){
-      const z = topPickH2HContext((rs.horses || []).filter(x => !isScratchedNow(rs, x)), h, rs);
-      return !!(z && z.strong);
-    }
-  } catch(e){}
-  try {
-    if (typeof topPickHasStrongH2HLoss === 'function') return !!topPickHasStrongH2HLoss((rs.horses || []).filter(x => !isScratchedNow(rs, x)), h, rs);
-  } catch(e){}
-  return false;
-}
-function pickQualityFail(rs, h, tier){
-  // Returns a reason list if this horse must not be a win bet, else null.
-  const reasons = [];
-  // 1. Unreadable race — historical #1 win rate ~24%. Kill all win bets.
-  try {
-    const u = raceUnreadable(rs);
-    if (u && u.unreadable) reasons.push('UNREADABLE: ' + (u.why || []).join('; '));
-  } catch(e){}
-
-  // 2. Case tally too thin. STRONG needs +1; everything else needs +2.
-  const tal = caseTallyOf(rs, h);
-  const need = (tier === 'STRONG') ? 1 : 2;
-  if (tal < need) reasons.push('case tally ' + (tal > 0 ? '+' : '') + tal + ' (need ' + (need > 0 ? '+' : '') + need + ')');
-
-  // 3. Strong H2H loss — hard veto except pure STRONG
-  if (tier !== 'STRONG' && strongH2HLoss(rs, h))
-    reasons.push('strong H2H loss vs a rival still in this field');
-
-  // 4. AI(2) disagreement on non-STRONG tiers (when AI(2) is ready)
-  try {
-    if (tier !== 'STRONG' && typeof ai2Ready === 'function' && ai2Ready()){
-      const o2 = ai2ModelPick(rs);
-      if (o2 && o2 !== h) reasons.push('AI(2) ranks #' + (o2.post || '?') + ' ' + o2.horse + ' first');
-    }
-  } catch(e){}
-
-  // 5. Against list: 2+ against items kills SOLID/BET; 3+ kills STRONG
-  try {
-    const A = (forAgainst(rs, h).A || []);
-    if (tier === 'STRONG' && A.length >= 3) reasons.push(A.length + ' against items');
-    if (tier !== 'STRONG' && A.length >= 2) reasons.push(A.length + ' against items');
-  } catch(e){}
-
-  return reasons.length ? reasons : null;
+  // v5.07 (GP 11/28 R5 Sister Slew): a selection 4th or lower on the board's chance holds the bet on its own. Pool: such picks won 1 of 10
+  // against 37% expected from the morning line (both halves), and the board's #1 in those races won 1 of 10 too, so the race itself is the problem.
+  let low = false; try { const ch = rscsChances(rs); const by = live.slice().sort((x, y) => (ch.get(y) || 0) - (ch.get(x) || 0)); const k = by.indexOf(h);
+    if (k >= 3){ low = true; failed.unshift('ranks ' + (k + 1) + (k === 2 ? 'rd' : 'th') + ' on the board\u2019s chance'); } } catch(e){}
+  // v5.08 (Robert: "the two horse race is a toss up"): when the board's top two chances are within 10 points the bet is held on its own.
+  let toss = false; try { const ch = rscsChances(rs); const by = live.slice().sort((x, y) => (ch.get(y) || 0) - (ch.get(x) || 0)); const tt = by.reduce((a, x) => a + (ch.get(x) || 0), 0);
+    if (by[1] && tt > 0){ const g = ((ch.get(by[0]) || 0) - (ch.get(by[1]) || 0)) / tt; if (g < 0.10){ toss = true; failed.unshift('toss-up: #' + (by[0].post || '?') + ' and #' + (by[1].post || '?') + ' are within ' + Math.max(1, Math.round(g * 100)) + ' points on chance'); } } } catch(e){}
+  const out = {failed, hold: short || low || toss || failed.length >= 2}; rs.__chk[key] = out; return out;
 }
 function racePlan(rs){
   let pl = racePlan0(rs);
-  if (pl && pl.play && !pl.win && !pl.winOnly){ const r = raceUnreadable(rs); if (r.unreadable) return Object.assign({}, pl, {play: false, unreadable: true, why: 'UNREADABLE — ' + r.why.join('; ') + '. Races like this are too hard to call from the data or the odds.'}); }
+  if (pl && pl.play && !pl.win && !pl.winOnly){ const r = raceUnreadable(rs); if (r.unreadable) return Object.assign({}, pl, {play: false, unreadable: true, why: 'UNREADABLE \u2014 ' + r.why.join('; ') + '. Races like this are too hard to call from the data or the odds.'}); }
   rs.__heldTier = null;
-  if (pl && pl.win && pl.v && pl.v.h){
-    let c = preBetChecks(rs, pl.v.h);
+  if (pl && pl.win && pl.v && pl.v.h){ let c = preBetChecks(rs, pl.v.h);
     // v4.89 (Robert bets off the morning line): a conditional bet's "2-1 or higher" is read from the morning line, not post odds
     try { if (['BET', 'VALUE', 'CONC'].includes(pl.v.tier)){ const o = parseOdds(pl.v.h.mlOddsStr); if (o != null && o < 3) c = {failed: ['conditional bet needs a morning line of 2-1 or higher (' + pl.v.h.mlOddsStr + ')'].concat((c && c.failed) || []), hold: true}; } } catch(e){}
-
-    // v5.1 HorseRacing: quality gates that refuse weak win bets at the source
-    try {
-      const qf = pickQualityFail(rs, pl.v.h, pl.v.tier);
-      if (qf && qf.length){
-        c = {failed: qf.concat((c && c.failed) || []), hold: true};
-      }
-    } catch(e){}
-
-    if (c && c.hold){ rs.__heldTier = {h: pl.v.h, failed: c.failed}; pl = Object.assign({}, pl, {win: null, winOnly: false, v: Object.assign({}, pl.v, {tier: 'HELD', downFrom: null}), checkHeld: {h: pl.v.h, failed: c.failed}}); }
-  }
+    if (c && c.hold){ rs.__heldTier = {h: pl.v.h, failed: c.failed}; pl = Object.assign({}, pl, {win: null, winOnly: false, v: Object.assign({}, pl.v, {tier: 'HELD', downFrom: null}), checkHeld: {h: pl.v.h, failed: c.failed}}); } }
   return pl;
 }
 function racePlan0(rs){
@@ -8840,7 +9006,10 @@ function solidPick(rs){
 }
 function verdictOf(rs){
   const v0 = verdictOf0(rs);
-  let v = (v0 && ['STRONG', 'BET'].includes(v0.tier)) ? v0 : (solidPick(rs) || v0);
+  // v6.0: consensus (including SOLID) is authoritative; solidPick only fills true gaps
+  let v = (v0 && ['STRONG', 'SOLID', 'BET'].includes(v0.tier)) ? v0
+        : (v0 && v0.consensus) ? v0
+        : (solidPick(rs) || v0);
   // v4.05 (ChatGPT test, confirmed on the audit): a SOLID PICK or CONDITIONAL horse with 2+ Against items
   // drops one level. SOLID PICK -> win only at 2-1+; CONDITIONAL -> no win bet. DEFINITIVE is unchanged.
   if (v && v.h && (v.tier === 'SOLID' || v.tier === 'BET') && !__downGuard){
@@ -8872,64 +9041,51 @@ function verdictOf0(rs){
   const n = (rs.horses || []).filter(h => !isScratchedNow(rs, h)).length;
   const lvl = ((typeof readability === 'function' ? readability(rs) : null) || {}).level || '';
   const next = (h, k) => rf.map(r => r.h).filter(x => x !== h).slice(0, k);
-  const p = pickFor(rs);
-  const figFav = p && !p.none && p.line === 'primary' && !isScratchedNow(rs, p.h) && !(pickPassReasons(p.h) || []).length;
 
-  // v5.2: unified ranking drives the pick
-  let uni = null;
-  try { uni = unifiedLeader(rs); } catch(e){}
-  const uniH = uni && uni.h;
-  const uniClear = !!(uni && uni.clear);
-
-  // Path A — clear unified leader
-  if (uniH && uniClear){
-    const o2 = (typeof ai2ModelPick === 'function') ? ai2ModelPick(rs) : null;
-    if (o2 && o2 !== uniH) {
-      // Methods disagree: no STRONG. Allow conditional only if it is also the figure favourite.
-      if (figFav && p.h === uniH) {
-        return {tier: 'BET', h: uniH, under: next(uniH, 3), why: 'unified #1 with clear lead, also the figure favourite, but AI(2) ranks #' + (o2.post||'?') + ' ' + o2.horse + ' first'};
-      }
-      return {tier: 'PASS', why: 'unified #1 is #' + (uniH.post||'?') + ' ' + uniH.horse + ', but AI(2) ranks #' + (o2.post||'?') + ' ' + o2.horse + ' first — methods disagree'};
-    }
-    // Agreement path
-    if (figFav && p.h === uniH && playTier(rs, uniH).ok) {
-      return {tier: 'STRONG', h: uniH, under: next(uniH, 4), why: 'unified #1 with clear lead AND figure favourite meeting every definitive condition (score gap +' + uni.gap.toFixed(2) + ')'};
-    }
-    if (figFav && p.h === uniH) {
-      return {tier: 'BET', h: uniH, under: next(uniH, 3), why: 'unified #1 with clear lead and figure favourite, not fully definitive: ' + playMissingText(rs, uniH)};
-    }
-    // Unified clear leader that is NOT the figure favourite — still a solid pick when clean
-    const row = rf.find(r => r.h === uniH);
-    const clean = row && !(row.dflags||[]).length && !(row.fades||[]).length;
-    if (clean) {
-      return {tier: 'SOLID', h: uniH, under: next(uniH, 3), why: 'unified #1 with clear lead (+' + uni.gap.toFixed(2) + '); not the figure favourite'};
-    }
-    return {tier: 'PASS', why: 'unified #1 #' + (uniH.post||'?') + ' ' + uniH.horse + ' carries flags or fades'};
+  // v6.0: Consensus Edge is the primary path
+  let ce = null;
+  try { ce = consensusEdge(rs); } catch(e){}
+  if (ce && ce.ok && ce.h && ['STRONG', 'SOLID', 'BET'].includes(ce.tier)){
+    return {
+      tier: ce.tier,
+      h: ce.h,
+      under: next(ce.h, ce.tier === 'STRONG' ? 4 : 3),
+      why: ce.why,
+      consensus: true,
+      checks: ce.checks,
+      gap: ce.gap,
+      pc: ce.pc
+    };
   }
 
-  // Path B — no clear unified leader: only figure-favourite legacy path remains, and only as conditional
-  if (figFav){
+  // Legacy figure-favourite path only when consensus did not issue a bet
+  // and only as PASS/EXOTICS — never STRONG without consensus.
+  const p = pickFor(rs);
+  if (p && !p.none && p.line === 'primary' && !isScratchedNow(rs, p.h)){
     const flags = pickPassReasons(p.h);
     if (!flags.length){
       const o2 = (typeof ai2ModelPick === 'function') ? ai2ModelPick(rs) : null;
-      if (o2 && o2 !== p.h) return {tier: 'PASS', why: `figure favourite ${p.h.horse}, but AI(2) ranks #${o2.post || '?'} ${o2.horse} first — the two methods disagree`};
-      // Without a clear unified lead, never STRONG — at most conditional
-      return {tier: 'BET', h: p.h, under: next(p.h, 3), why: 'figure favourite but unified ranking has no clear leader (gap ' + (uni ? ('+' + uni.gap.toFixed(2)) : 'n/a') + '): ' + playMissingText(rs, p.h)};
+      if (o2 && o2 !== p.h){
+        return {tier: 'PASS', why: `figure favourite ${p.h.horse}, but AI(2) ranks #${o2.post || '?'} ${o2.horse} first — methods disagree`};
+      }
+      // Figure fav without consensus clearance: at most show as PASS with reason
+      const reason = (ce && ce.fails && ce.fails.length) ? ce.fails.join(' · ') : 'consensus not clear';
+      return {tier: 'PASS', why: `figure favourite ${p.h.horse} held: ${reason}`};
     }
     const why = flags.map(f => String(f).replace(/<[^>]+>/g, '')).join('; ');
     return {tier: 'PASS', why: `figure favourite ${p.h.horse} is flagged (${why})`};
   }
 
-  // Path C — no figure favourite, no clear unified leader
   const top = rf[0];
   const clean = top && !(top.dflags || []).length && !(top.fades || []).length;
   if (top && clean && n <= 8 && lvl !== 'red')
-    return {tier: 'EXOTICS', h: top.h, under: rf.slice(1, 4).map(r => r.h), why: `no clear unified leader and no figure favourite; top rank-score horse with no flag or fade in a field of ${n}`};
-  const why = lvl === 'red' ? 'too few past starts in this field to read'
-    : n >= 9 ? `${n} runners and no figure favourite / no clear unified leader`
+    return {tier: 'EXOTICS', h: top.h, under: rf.slice(1, 4).map(r => r.h), why: `no consensus win bet; top-ranked horse with no flag or fade in a field of ${n}`};
+  const why = (ce && ce.why) ? ce.why
+    : lvl === 'red' ? 'too few past starts in this field to read'
+    : n >= 9 ? `${n} runners and no consensus leader`
     : !top ? 'no ranked horse'
-    : !clean ? `no clear pick, and the top rank-score horse (${top.h.horse}) carries a flag or fade`
-    : 'no clear unified leader and no figure favourite';
+    : !clean ? `no consensus, and the top-ranked horse (${top.h.horse}) carries a flag or fade`
+    : 'no consensus win bet';
   return {tier: 'PASS', why};
 }
 const V_LABEL = {STRONG: 'BET \u2014 DEFINITIVE', BET: 'BET \u2014 CONDITIONAL', VALUE: 'BET \u2014 VALUE', THREAT: 'BET \u2014 THREAT', CONC: 'BET \u2014 CONCURRENT', SOLID: 'BET \u2014 SOLID PICK', EXOTICS: 'EXOTICS', PASS: 'PASS'};
@@ -9121,50 +9277,6 @@ try { if (window.ResizeObserver){ const ro = new ResizeObserver(navSync); const 
 function winnerOnly(){ try { return window.__winnerOnly != null ? window.__winnerOnly : (localStorage.getItem('ob_winner_only') !== '0'); } catch(e){ return true; } }
 function setWinnerOnly(v){ window.__winnerOnly = !!v; try { localStorage.setItem('ob_winner_only', v ? '1' : '0'); } catch(e){}
   try { if (window.__ccRaceSummaries){ try { renderRaceCard(window.__ccRaceSummaries, window.__scratchedCount || 0); } catch(e){ console.error(e); } renderPicks(window.__ccRaceSummaries); if (typeof renderFactsTab === 'function') renderFactsTab(window.__ccRaceSummaries); } } catch(e){ console.error(e); } }
-
-/* ========== SELECT MODE (HorseRacing v5.2 · 25 Nov 2026) ==========
-   Goal: pick winners more often by eliminating losers.
-   When ON the board only presents high-confidence win bets
-   (Tier 1–3, or a clean Tier 4 at 2-1+). Everything else is
-   treated as a hard SKIP for presentation and counting.
-*/
-function selectMode(){ try { return window.__selectMode != null ? window.__selectMode : (localStorage.getItem('ob_select_mode') === '1'); } catch(e){ return false; } }
-function setSelectMode(v){
-  window.__selectMode = !!v;
-  try { localStorage.setItem('ob_select_mode', v ? '1' : '0'); } catch(e){}
-  try {
-    if (window.__ccRaceSummaries){
-      try { renderRaceCard(window.__ccRaceSummaries, window.__scratchedCount || 0); } catch(e){ console.error(e); }
-      renderPicks(window.__ccRaceSummaries);
-      if (typeof renderFactsTab === 'function') renderFactsTab(window.__ccRaceSummaries);
-    }
-  } catch(e){ console.error(e); }
-}
-function isStrictPlay(rs){
-  // Hard eligibility: must have a real win bet from racePlan
-  let pl = null, xb = [];
-  try { pl = racePlan(rs); } catch(e){}
-  try { xb = extraBets(rs); } catch(e){}
-  if (!(pl && pl.win && pl.v && pl.v.h)) return false;
-
-  // Unreadable races are never strict plays
-  try {
-    const u = raceUnreadable(rs);
-    if (u && u.unreadable) return false;
-  } catch(e){}
-
-  // Tier filter — only the historically strongest groups
-  let t = null;
-  try { t = winTier(rs); } catch(e){}
-  if (!t || !t.h) return false;
-
-  if (t.t <= 3) return true;                 // DEFINITIVE / SOLID
-  if (t.t === 4){                            // CONDITIONAL only when priced
-    const ml = (t.h.decimalOdds != null) ? (t.h.decimalOdds - 1) : null;
-    return ml != null && ml >= 2.0;
-  }
-  return false;
-}
 function rsLeaderNote(rs){
   try {
     const rf = rankedField(rs, []); if (rf.length < 2) return '';
@@ -9179,7 +9291,7 @@ function rsLeaderNote(rs){
   } catch(e){ return ''; }
 }
 function raceHasWinBet(rs){   // v4.75 (Robert, 12 Nov: "Maui Strong is bet but you have low confidence?"): a race with a win bet is not shown as a low-confidence second look
-  try { const t = winTier(rs); if (t && t.t <= 4) return true; return extraBets(rs).some(b => b.type === 'FIGURE' || b.type === 'ALLOWANCE' || b.type === 'BOTH'); } catch(e){ return false; }
+  try { const t = winTier(rs); if (t && t.t <= 4) return true; return extraBets(rs).some(b => b.type === 'FIGURE' || b.type === 'ALLOWANCE' || b.type === 'BOTH' || b.type === 'CLEAR'); } catch(e){ return false; }
 }
 function secondLook(rs){
   if (winnerOnly()) return null;
@@ -9332,7 +9444,7 @@ function betSave(o){ try { localStorage.setItem('ob_bets', JSON.stringify(o)); }
 function betKindFor(rs){
   try {
     const pl = racePlan(rs); if (pl && pl.win && pl.v){ const t = pl.v.tier; return {kind: t === 'STRONG' ? 'Definitive' : t === 'SOLID' ? 'Solid pick' : 'Conditional', horse: pl.v.h}; }
-    const xb = extraBets(rs); if (xb.length) return {kind: xb[0].type === 'ALLOWANCE' ? 'Allowance pick' : xb[0].type === 'FIGURE' ? 'Figure leader' : xb[0].type === 'BOTH' ? 'Both engines' : 'Value', horse: xb[0].h};
+    const xb = extraBets(rs); if (xb.length) return {kind: xb[0].type === 'ALLOWANCE' ? 'Allowance pick' : xb[0].type === 'FIGURE' ? 'Figure leader' : xb[0].type === 'BOTH' ? 'Both engines' : xb[0].type === 'CLEAR' ? 'Clear leader' : 'Value', horse: xb[0].h};
   } catch(e){}
   return null;
 }
@@ -9372,6 +9484,9 @@ function winTier(rs){
   if (v && v.h && v.tier === 'STRONG') return pr.level === 'FOCUS' && gap >= 4 ? {t: 1, pct: tierPct(1).pct, h: v.h, what: 'DEFINITIVE with a clear #1 in a race that passes the race screen'} : {t: 2, pct: tierPct(2).pct, h: v.h, what: 'DEFINITIVE'};
   if (v && v.tier === 'HELD' && pl.checkHeld) return noBetTier(rs, pl.checkHeld.h, 'win bet held by the pre-bet checks', true);
   if (v && v.h && v.tier === 'SOLID') return {t: 3, pct: tierPct(3).pct, h: v.h, what: 'SOLID PICK'};
+  // v5.06 (GP 11/28 R1 after the scratch feed): a Solid pick removed by a race or readiness veto has no horse on the plan; it is a no-bet, not Tier 4.
+  // Reading its empty horse threw and froze the whole Decisions tab on the pre-scratch card.
+  if (v && v.downFrom === 3 && !v.h) return noBetTier(rs, v.downH || top, v.downWhy || '', true);
   if (v && v.downFrom === 3) return {t: 4, pct: tierPct(4).pct, h: v.h, what: 'downgraded from Tier 3 (SOLID PICK): ' + v.downN + ' against \u2014 ' + v.downWhy, down: true};
   if (v && v.downFrom === 4) return noBetTier(rs, v.downH, 'downgraded from Tier 4 (CONDITIONAL): ' + (v.downMsg || (v.downN + ' against \u2014 ' + v.downWhy)), true);
   if (v && v.h && v.tier === 'BET') return {t: 4, pct: tierPct(4).pct, h: v.h, what: 'CONDITIONAL, morning line 2-1 or higher'};
@@ -9382,7 +9497,7 @@ function tierHTML(rs){
   const pl0 = racePlan(rs); const exOnly = pl0 && pl0.play && !pl0.winOnly && !pl0.win;
   let xb = extraBets(rs).find(x => x.h === t.h);
   if (!xb && t.t >= 5){ const any = extraBets(rs)[0]; if (any){ xb = any; t = Object.assign({}, t, {h: any.h}); } }
-  if (xb){ t = Object.assign({}, t, {pct: xb.type === 'FIGURE' ? 43 : xb.type === 'ALLOWANCE' ? 41 : xb.type === 'BOTH' ? 52 : 18, what: xb.type === 'FIGURE' ? 'FIGURE LEADER' : xb.type === 'ALLOWANCE' ? 'ALLOWANCE PICK' : xb.type === 'BOTH' ? 'BOTH ENGINES' : 'VALUE DROPPER (long price)'}); }
+  if (xb){ t = Object.assign({}, t, {pct: xb.type === 'FIGURE' ? 43 : xb.type === 'ALLOWANCE' ? 41 : xb.type === 'BOTH' ? 52 : xb.type === 'CLEAR' ? 46 : 18, what: xb.type === 'FIGURE' ? 'FIGURE LEADER' : xb.type === 'ALLOWANCE' ? 'ALLOWANCE PICK' : xb.type === 'BOTH' ? 'BOTH ENGINES' : xb.type === 'CLEAR' ? 'CLEAR LEADER' : 'VALUE DROPPER (long price)'}); }
   // v4.22: with no win bet, the tier line names the same top pick as the summary (the reviewed #1)
   else if (t.t >= 5){ try { const rv = reviewedPick(rs); if (rv && rv.h !== t.h) t = Object.assign({}, t, {h: rv.h, what: t.what ? t.what + ' \u00b7 reviewed top pick' : ''}); } catch(e){} }
   const act = xb ? 'WIN BET \u2014 ' + xbWord(xb) + ' (see below)' : t.t <= 3 ? 'WIN BET' : t.t === 4 ? 'WIN BET ONLY AT 2-1 OR HIGHER' : exOnly ? 'NO WIN BET' : t.t === 5 ? 'NO WIN-BET EDGE \u2014 exotics or a small bet at most' : 'NO EDGE \u2014 PASS';
@@ -9597,7 +9712,7 @@ function sortedForDecisions(raceSummaries){
   // CONSIDER and LOW races, each in race order
   // v4.21: races with a win bet first (best tier first), then the others by their top pick's chance
   const out = L.map((rs, i) => { let t = 9, c = 0;
-    try { const x = winTier(rs); t = x ? x.t : 9; const xb = extraBets(rs); if (t > 4 && xb.length) t = xb.some(b => b.type === 'FIGURE') ? 4.5 : xb.some(b => b.type === 'BOTH') ? 4.55 : xb.some(b => b.type === 'ALLOWANCE') ? 4.6 : 4.8; } catch(e){}
+    try { const x = winTier(rs); t = x ? x.t : 9; const xb = extraBets(rs); if (t > 4 && xb.length) t = xb.some(b => b.type === 'FIGURE') ? 4.5 : xb.some(b => b.type === 'BOTH') ? 4.55 : xb.some(b => b.type === 'ALLOWANCE') ? 4.6 : xb.some(b => b.type === 'CLEAR') ? 4.65 : 4.8; } catch(e){}
     let lv = 0; try { const ch = rscsChances(rs); c = Math.max(0, ...ch.values()); } catch(e){} try { const cf = confidenceOf(rs); if (cf){ c = cf.p; lv = cf.level === 'HIGH' ? 3 : cf.level === 'MODERATE' ? 2 : 1; } } catch(e){}
     return {rs, i, t, c, lv, bet: t <= 4.6}; })   // v4.74 (Robert, 11 Nov: a win bet was ranked below a no-bet race): the allowance pick bet (4.6) counts as a bet in the order   // v4.23: a value-dropper-only race is a long-shot side bet, ordered by the race itself
     // v4.52 (Robert, 5 Nov, Belmont 10/4: a LOW race 4 was listed above a MODERATE race 2): confidence level first, then the blended number. Over the 62 cards the pick won
@@ -9685,40 +9800,23 @@ function priorityHTML(rs){
 // not the first cards on the page. This strip names them and jumps to each card.
 function playRaces(raceSummaries){
   // v4.51 (Robert, 5 Nov: "only win bets"): the Decisions number and the line under it count win bets only - a tier win bet or a figure-leader win bet. Exacta plays are not counted.
-  // v5.0 Select Mode: further restrict to Tier 1-3 (or clean Tier 4 at 2-1+) so the board only speaks when it has a real edge.
-  const strict = selectMode();
   const out = [];
   raceSummaries.forEach(rs => {
-    if (strict){
-      if (!isStrictPlay(rs)) return;
-      let pl = null; try { pl = racePlan(rs); } catch(e){}
-      out.push({rs, kind: 'win bet', strict: true});
-      return;
-    }
     let pl = null, xb = []; try { pl = racePlan(rs); } catch(e){} try { xb = extraBets(rs); } catch(e){}
     const win = !!(pl && pl.win), fig = !win && xb.length > 0;
-    if (win || fig) out.push({rs, kind: win ? 'win bet' : (xb[0].type === 'ALLOWANCE' ? 'allowance win bet' : xb[0].type === 'BOTH' ? 'both-engine win bet' : 'figure-leader win bet')});
+    if (win || fig) out.push({rs, kind: win ? 'win bet' : (xb[0].type === 'ALLOWANCE' ? 'allowance win bet' : xb[0].type === 'BOTH' ? 'both-engine win bet' : xb[0].type === 'CLEAR' ? 'clear-leader win bet' : 'figure-leader win bet')});
   });
   return out;
 }
 function playsStripHTML(raceSummaries){
   try {
     const plays = playRaces(raceSummaries);
-    const strict = selectMode();
-    const total = (raceSummaries || []).length;
-    if (!plays.length){
-      if (strict) return `<div class="plays-strip" style="border-left:5px solid #8B2A2A;background:rgba(139,42,42,.06);"><b>SELECT MODE — NO QUALIFYING PLAYS.</b> ${total} race${total===1?'':'s'} examined; none cleared the high-confidence gates (Tier 1–3 or clean Tier 4 at 2-1+). Every race is a hard SKIP.</div>`;
-      return '<div class="plays-strip"><b>WIN BETS ON THIS CARD: none.</b> Every race is a pass or a no-bet.</div>';
-    }
+    if (!plays.length) return '<div class="plays-strip"><b>WIN BETS ON THIS CARD: none.</b> Every race is a pass or a no-bet.</div>';
     const chips = plays.map(p => {
       let fs = null; try { fs = finalSelection(p.rs); } catch(e){}
-      const nm = fs ? ' · #' + escHtml(fs.post || '?') + ' ' + escHtml(fs.horse) : '';
-      return `<button class="race-chip green" data-goto="pick-r${escAttr(p.rs.race)}">R${escHtml(p.rs.race)}${nm} · ${p.kind}</button>`;
+      const nm = fs ? ' \u00b7 #' + escHtml(fs.post || '?') + ' ' + escHtml(fs.horse) : '';
+      return `<button class="race-chip green" data-goto="pick-r${escAttr(p.rs.race)}">R${escHtml(p.rs.race)}${nm} \u00b7 ${p.kind}</button>`;
     }).join('');
-    if (strict){
-      const eliminated = total - plays.length;
-      return `<div class="plays-strip" style="border-left:5px solid #2E6E45;background:rgba(46,110,69,.08);"><b>SELECT MODE — ${plays.length} HIGH-CONFIDENCE PLAY${plays.length===1?'':'S'}</b> (eliminated ${eliminated} race${eliminated===1?'':'s'}). Only Tier 1–3 or clean Tier 4 at 2-1+ are shown. ${chips}</div>`;
-    }
     return `<div class="plays-strip"><b>WIN BETS ON THIS CARD (${plays.length}):</b> ${chips}</div>`;
   } catch(e){ return ''; }
 }
@@ -9947,7 +10045,7 @@ function raceHeadHTML(rs){
   let side = ''; try { const xb0 = extraBets(rs); const t0 = winTier(rs); if (xb0.length && xb0.every(b => b.type === 'VALUE') && !(t0 && t0.t <= 4)) side = ' <span class="race-side">LONG-SHOT SIDE BET</span>'; } catch(e){}
   return `<div class="race-hd">${ord}RACE ${escHtml(String(rs.race).trim())}${side}<span class="race-hd-sub"> \u00b7 ${escHtml(bits)}${cls ? ' \u00b7 ' + escHtml(cls) : ''} \u00b7 ${live.length} runners</span></div>`;
 }
-function verdictBanner(rs){ return raceHeadHTML(rs) + selectionSummaryHTML(rs) + (typeof unifiedPickHTML==="function"?unifiedPickHTML(rs):"") + priorityHTML(rs) + verdictBanner0(rs).replace(/<\/div>$/, resultPickerHTML(rs) + tierHTML(rs) + extraBetsHTML(rs) + fragileFavHTML(rs) + speedFavHTML(rs) + reversalHTML(rs) + disagreeHTML(rs) + debutWatchHTML(rs) + paceFlagHTML(rs) + '</div>'); }
+function verdictBanner(rs){ return raceHeadHTML(rs) + selectionSummaryHTML(rs) + (typeof consensusHTML==="function"?consensusHTML(rs):"") + priorityHTML(rs) + verdictBanner0(rs).replace(/<\/div>$/, resultPickerHTML(rs) + tierHTML(rs) + extraBetsHTML(rs) + fragileFavHTML(rs) + speedFavHTML(rs) + reversalHTML(rs) + disagreeHTML(rs) + debutWatchHTML(rs) + paceFlagHTML(rs) + '</div>'); }
 // v4.32 (Robert, BEL 10/30 R7): the card named #3 Bubble Market, the tier line #7 Donegal Luster and a reversal note both.
 // One helper now gives the board's pick - the bet horse, else the figure-leader bet, else the reviewed top pick.
 // v4.43 (Robert, 31 Oct: "if a contender is close enough to overtake a pick ... separate where the morning line is reliable"). In a race with no bet, when
@@ -10003,10 +10101,15 @@ function finalSelection(rs){
     const pl = racePlan(rs), xb = extraBets(rs);
     if (pl && pl.win && pl.v && pl.v.h) return pl.v.h;
     if (xb.length) return xb[0].h;
-    const cp = figurePickOf(rs); if (cp) return cp;
-    if (pl && pl.checkHeld) return pl.checkHeld.h;
-    const rp = reviewedPick(rs); if (rp) return rp.h;
-    const rf = rankedField(rs, []); return rf.length ? rf[0].h : null;
+    let out = null;
+    const cp = figurePickOf(rs); if (cp) out = cp;
+    else if (pl && pl.checkHeld) out = pl.checkHeld.h;
+    else { const rp = reviewedPick(rs); if (rp) out = rp.h; else { const rf = rankedField(rs, []); out = rf.length ? rf[0].h : null; } }
+    // v5.09 (GP 11/28 R5 Sister Slew, 4th on chance): with no bet, the pick is the board's chance #1. Pool: picks that were not
+    // chance #1 won 2 of 19; the chance #1 in the same races won 5 of 19 (both halves better).
+    if (out){ try { const ch = rscsChances(rs); const lv = (rs.horses || []).filter(x => !isScratchedNow(rs, x)); const t1 = lv.slice().sort((a, b) => (ch.get(b) || 0) - (ch.get(a) || 0))[0];
+      if (t1 && t1 !== out && (ch.get(t1) || 0) > (ch.get(out) || 0)) out = t1; } catch(e){} }
+    return out;
   } catch(e){ return null; } finally { __fsGuard = false; }
 }
 function verdictBanner0(rs){
@@ -10346,13 +10449,12 @@ function renderPicks0(raceSummaries){
   try { raceSummaries.forEach(r => { r.__bestOrder = null; }); if (decisionSortMode() === 'focus') sortedForDecisions(raceSummaries); } catch(e){}
   const blocks = raceSummaries.map(rs => buildPick(rs));
   const best = buildBestOfDay(raceSummaries);
-  // v5.0: when Select Mode is on, the badge counts only high-confidence strict plays
-  const n = selectMode() ? playRaces(raceSummaries).length : blocks.filter(b => b.indexOf('pick-card') !== -1).length;
+  const n = blocks.filter(b => b.indexOf('pick-card') !== -1).length;
   document.getElementById('pickCount').textContent = n;
   const index = buildBoardIndex(raceSummaries);
   const __ordered = sortedForDecisions(raceSummaries);
   const verdicts = buildVerdictBoard(__ordered);
-  const __sortBar = `<div class="sort-bar">Sort: <button type="button" class="sort-btn${decisionSortMode() !== 'focus' ? ' on' : ''}" onclick="setDecisionSort('race')">Race number</button><button type="button" class="sort-btn${decisionSortMode() === 'focus' ? ' on' : ''}" title="The races in the order they deserve your attention: win bets first, then by confidence level, then by the blended number" onclick="setDecisionSort('focus')">Attention order</button><button type="button" class="sort-btn${winnerOnly() ? ' on' : ''}" title="Show only the details that have been shown to identify winners. Switch off to see everything." onclick="setWinnerOnly(!winnerOnly())">Winner details only</button><button type="button" class="sort-btn${selectMode() ? ' on' : ''}" title="SELECT MODE: only show high-confidence win bets (Tier 1-3 or clean Tier 4 at 2-1+). All other races are treated as hard SKIPs. This is the mode for maximum win rate." onclick="setSelectMode(!selectMode())">Select Mode</button></div>`;
+  const __sortBar = `<div class="sort-bar">Sort: <button type="button" class="sort-btn${decisionSortMode() !== 'focus' ? ' on' : ''}" onclick="setDecisionSort('race')">Race number</button><button type="button" class="sort-btn${decisionSortMode() === 'focus' ? ' on' : ''}" title="The races in the order they deserve your attention: win bets first, then by confidence level, then by the blended number" onclick="setDecisionSort('focus')">Attention order</button><button type="button" class="sort-btn${winnerOnly() ? ' on' : ''}" title="Show only the details that have been shown to identify winners. Switch off to see everything." onclick="setWinnerOnly(!winnerOnly())">Winner details only</button></div>`;
   // v2.91: the verdicts lead the board on every card, plays or not.
   const __blocks = decisionSortMode() === 'focus' ? __ordered.map(rs => blocks[raceSummaries.indexOf(rs)]) : blocks;
   // v4.17 (Robert, 26 Oct): the race-plans list is removed; the Decision board goes straight to each race's decision
@@ -11125,7 +11227,7 @@ renderRows();
 
 ;window.__obMainLoaded=true;
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">HorseRacing v5.2 · 25 Nov 2026 · unified ranking · build 2026-11-25</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">HorseRacing v6.0 · 2 Dec 2026 · Consensus Edge · build 2026-12-02</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
