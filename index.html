@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Grok HorseRacing v1.0 — 3 Dec 2026 · Positive-ROI Fusion</title>
+<title>Handicap HR v1.0 — 3 Dec 2026 · Positive-ROI Fusion</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1287,10 +1287,10 @@
   window.addEventListener('error',function(e){
     if(window.__obMainLoaded) return;
     if(!e.filename && !e.error) return;
-    show('Overlay Board could not start: '+(e.message||e.error)+(e.lineno?' (line '+e.lineno+(e.colno?':'+e.colno:'')+')':''));
+    show('Handicap HR could not start: '+(e.message||e.error)+(e.lineno?' (line '+e.lineno+(e.colno?':'+e.colno:'')+')':''));
   });
   window.addEventListener('load',function(){
-    if(!window.__obMainLoaded) show('Overlay Board could not start: the main program did not load in this browser. Please send a screenshot of this message.');
+    if(!window.__obMainLoaded) show('Handicap HR could not start: the main program did not load in this browser. Please send a screenshot of this message.');
   });
 })();
 </script>
@@ -1405,8 +1405,8 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <div class="wrap">
   <header>
     <p class="eyebrow">Handicapping utility · <span class="ver">v5.14</span> · released 3 December 2026</p>
-    <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
-    <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
+    <h1><span class="flap">H</span><span class="flap">a</span><span class="flap">n</span><span class="flap">d</span><span class="flap">i</span><span class="flap">c</span><span class="flap">a</span><span class="flap">p</span> <span class="flap">H</span><span class="flap">R</span></h1>
+    <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Handicap HR lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
 
   <main>
@@ -1415,10 +1415,10 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
   <div class="callout callout-amber" style="border-left-width:6px;">
     <div class="callout-head">GROK HORSERACING v1.0 · 3 DEC 2026 · POSITIVE-ROI POLICY</div>
     <p style="margin:6px 0 0;font-size:13px;line-height:1.55;">
-      <b>Primary (full stake)</b>: Overlay Board WIN / DEFINITIVE / SOLID that are non-cautious, preferably chance ≥40% or (gap ≥15 pts and ML ≥2.0).<br>
+      <b>Primary (full stake)</b>: Handicap HR WIN / DEFINITIVE / SOLID that are non-cautious, preferably chance ≥40% or (gap ≥15 pts and ML ≥2.0).<br>
       <b>Secondary (½–⅔ stake)</b>: CLEAR LEADER (gap ≥30 pts, ML ≥5/2) and BOTH ENGINES agreements.<br>
       <b>ALLOWANCE</b>: only at 5/2 or longer (tightened from 2-1). <b>Cautious / fragile-favourite</b> labels are shown but treated as non-primary.<br>
-      Base engine = Overlay Board chance + pre-bet checks. Final win/pass flavour and loss-sign display draw from Horse Handicap AI(1). Soft-favourite / price lines draw from Upset Radar patterns. Tested against the 597-race overlay pool (WIN subset historically 73–79% WR, +81% to +111% ROI).
+      Base engine = Handicap HR chance + pre-bet checks. Final win/pass flavour and loss-sign display draw from Horse Handicap AI(1). Soft-favourite / price lines draw from Upset Radar patterns. Tested against the 597-race overlay pool (WIN subset historically 73–79% WR, +81% to +111% ROI).
     </p>
   </div>
 </section>
@@ -2117,7 +2117,7 @@ function parseBrisnetSingleFile(text){
     // v7.53's own all-weather fix: field 7 alone can't tell true dirt from
     // synthetic. Field 25 is the explicit current All-Weather flag; field
     // 1403+i is the same flag on each past race. Kept under ai3-prefixed
-    // names — Overlay Board's own surface/ppRaces.surf stay on field 7/326
+    // names — Handicap HR's own surface/ppRaces.surf stay on field 7/326
     // unchanged, since fixing that split is outside what was asked here.
     const ai3SurfaceToday = get(25) === 'A' ? 'A' : surface;
     const pp = get(251);
@@ -2447,7 +2447,7 @@ function parseBrisnetSingleFile(text){
       wetStarts: num(80), wetWins: num(81), wetPlaces: num(82), wetShows: num(83), wetEarn: num(84),
       // AI(3)'s own field offsets for trainer/jockey combo and the surface-
       // specific best-speed variants — kept under their own names since
-      // Overlay Board's existing tjStarts/tjWins already read fields 1413/14
+      // Handicap HR's existing tjStarts/tjWins already read fields 1413/14
       // for something else, and the two conventions must not be conflated.
       ai3TjStarts: num(219), ai3TjWins: num(220), ai3TjPlaces: num(221), ai3TjShows: num(222), ai3TjROI: num(223),
       ai3BestFast: num(1178), ai3BestTurf: num(1179), ai3BestOff: num(1180),
@@ -2478,7 +2478,7 @@ function parseBrisnetSingleFile(text){
       raceConds: [225,226,227,228,229,230].map(n => get(n)).join('').replace(/;/g, ',').replace(/\s+/g,' ').trim(),
       // AI(3)'s own raceType/track-condition fields, for the port only —
       // classFamilyFromText's maiden detection and conditionSpeedScore both
-      // read these directly and Overlay Board never captured either before.
+      // read these directly and Handicap HR never captured either before.
       ai3RaceType: get(9),
       ai3TrackCond: get(8),
       last3Fins,
@@ -5131,7 +5131,7 @@ function normHorseName(s){
 
 // The Pick if one fired, otherwise the field's own top Contender by avg-3 —
 // "regardless of picks," since the frozen rule declines most races and a
-// three-way check needs Overlay Board's own answer even on a no-pick race.
+// three-way check needs Handicap HR's own answer even on a no-pick race.
 function topOverlayChoice(rs){
   const p = pickFor(rs);
   if (p && p.h) return p.h;
@@ -5221,12 +5221,12 @@ function bestQuestionableBlockHTML(rs){
 // ===== AI(2) PICK, PORTED FROM ITS ACTUAL SOURCE =====
 // Not a guess at what AI(2) would do — this is AI(2)'s own pickFor
 // and its supporting functions, copied over and run against the same parsed
-// field. Everything here that's identical to Overlay Board's own code
+// field. Everything here that's identical to Handicap HR's own code
 // (topAvg3Sole, avg3Of, findMatchups, confidenceOf, earningsLeader,
 // escHtml, ordinalSuffix, isScratchedNow) is reused directly, verified
 // identical against AI(2)'s actual source before reuse. Only the five
 // functions that genuinely diverge are copied in below, under their own
-// names so nothing here can touch Overlay Board's own frozen rule.
+// names so nothing here can touch Handicap HR's own frozen rule.
 function ai2_todayYdsOf(rs){
   const live = (rs.horses || []).filter(h => !h.scratched);
   return live.map(h => h.raceDistYds).find(v => v != null) || null;
@@ -5491,7 +5491,7 @@ function ai3_recentSpeedConfirmedInfo(field, horse){
   const confirmed = favorite && a3.count>=3 && a3.rank===1;
   return {confirmed};
 }
-// Class-family and entry-level-fit — the same shape as Overlay Board's own
+// Class-family and entry-level-fit — the same shape as Handicap HR's own
 // entryLevelFit, but AI(3)'s own thresholds and maiden-subtype weighting,
 // ported rather than reused since the two diverge in specifics.
 function ai3_normalizedClassText(v){ return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
@@ -5647,20 +5647,20 @@ function ai3_pickFor(rs, allRows){
 // against the same parsed field. Field names are translated where the two
 // tools' row objects differ (AI(3)'s currentSurface -> our surface, and so
 // on) — verified against the real source line by line, not approximated.
-// Several fields Overlay Board never captured before this port were added
+// Several fields Handicap HR never captured before this port were added
 // upstream in the parser under ai3-prefixed names specifically so this
 // stays faithful to AI(3)'s own field offsets rather than reusing ours where
 // the two conventions differ (best-speed variants, trainer/jockey combo,
 // past-race purse and track condition, today's raceType).
 //
-// Two real semantic differences from Overlay Board's own similarly-named
+// Two real semantic differences from Handicap HR's own similarly-named
 // functions, found while porting and worth recording: avg3RaceSpeed takes
 // the first THREE PAST-PERFORMANCE SLOTS and averages whichever are valid
 // (falling back to last speed if none are), where avg3Of skips invalid
 // slots and finds the first three that DO have a figure — not the same
 // horse's number, on any race missing a figure in slots 1-3. And best speed
 // here reads AI(3)'s own dedicated BRIS field per surface/condition, not
-// Overlay Board's own max-of-past-figures computation.
+// Handicap HR's own max-of-past-figures computation.
 function ai3_number(v){
   if (v === null || v === undefined) return 0;
   const n = parseFloat(String(v).replace(/[^0-9.+-]/g, ''));
@@ -5917,7 +5917,7 @@ function ai3_postFinishPerformance(fin, entrants){
 // Scans every row currently loaded, not just today's race — same as AI(3)'s
 // own postPositionEvidence, which draws its post-bias sample from the whole
 // file. This needs the raw entry rows, so it takes them as a parameter
-// rather than reaching for a global, and callers pass Overlay Board's rows.
+// rather than reaching for a global, and callers pass Handicap HR's rows.
 function ai3_postPositionEvidence(horse, field, allRows){
   const targetTrack = String(horse.trackCode || '').trim().toUpperCase();
   const targetSurface = horse.ai3SurfaceToday;
@@ -6028,7 +6028,7 @@ function peerFrame(key, id){
 }
 async function runPeers(){
   if (!lastDrfText) return;
-  // v2.83 (Robert: "Overlay board does not stay in place"): the hidden frames
+  // v2.83 (Robert: "Handicap HR does not stay in place"): the hidden frames
   // must never move this page. Their scrolling is switched off inside each
   // frame, so only this page decides where it is scrolled.
   try {
@@ -6850,7 +6850,7 @@ function h2hThreatLine(rs, P){
 }
 function fin2(q){ return parseInt(q.fin, 10); }
 
-// PICK SEPARATION / MAIN THREAT (v2.58, Robert: "add to your overlay board" —
+// PICK SEPARATION / MAIN THREAT (v2.58, Robert: "add to your handicap HR" —
 // the Clear Pick / Close Decision / Main Threat idea from Horse Handicap v8.13).
 // Display only: it does not change the Pick rule, PASS flags or the suggested
 // play. MAIN THREAT = the H2H threat when there is one, otherwise the highest
@@ -10997,7 +10997,7 @@ function buildCardPdf(){
   const rule = () => { if (y < BOT + 4) newPage(); ops.push(`0.6 w ${M} ${y} m ${W - M} ${y} l S`); y -= 5; };
   const rsAll = window.__ccRaceSummaries || [];
   const title = [cardTrack(), cardDateLong()].filter(Boolean).join(' - ');
-  text('Overlay Board ' + (document.querySelector('.ver') ? document.querySelector('.ver').textContent : ''), 9, 'F1'); text('Race card' + (title ? ' - ' + title : ''), 17, 'F2'); text('Generated ' + new Date().toLocaleString() + '. Decisions as shown on the board; every runner listed under each race.', 8, 'F1'); gap(4); rule();
+  text('Handicap HR ' + (document.querySelector('.ver') ? document.querySelector('.ver').textContent : ''), 9, 'F1'); text('Race card' + (title ? ' - ' + title : ''), 17, 'F2'); text('Generated ' + new Date().toLocaleString() + '. Decisions as shown on the board; every runner listed under each race.', 8, 'F1'); gap(4); rule();
   rsAll.forEach(rs => {
     const race = String(rs.race).trim(); const card = document.getElementById('pick-r' + race); const q = s => { const e = card && card.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
     const live = (rs.horses || []).filter(h => !isScratchedNow(rs, h)); const need = 60 + 11 * (live.length + 6); if (y - need < BOT) newPage();
@@ -11036,7 +11036,7 @@ function buildCardPdf(){
   if (ops.length) pages.push(ops.join('\n'));
   const objs = []; const add = o => { objs.push(o); return objs.length; };
   add('<< /Type /Catalog /Pages 2 0 R >>'); add('PAGES'); add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'); add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'); add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>');
-  const kids = []; pages.forEach((c, i) => { const pid = objs.length + 1; add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ${pid + 1} 0 R >>`); const foot = `BT /F1 7.5 Tf ${M} 24 Td (Overlay Board - page ${i + 1} of ${pages.length}) Tj ET`; const body = c + '\n' + foot; add(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`); kids.push(pid + ' 0 R'); });
+  const kids = []; pages.forEach((c, i) => { const pid = objs.length + 1; add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ${pid + 1} 0 R >>`); const foot = `BT /F1 7.5 Tf ${M} 24 Td (Handicap HR - page ${i + 1} of ${pages.length}) Tj ET`; const body = c + '\n' + foot; add(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`); kids.push(pid + ' 0 R'); });
   objs[1] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`;
   let out = '%PDF-1.4\n'; const offs = []; objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
   const xr = out.length; out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
@@ -11070,7 +11070,7 @@ function reportParts(){
   const cardWhen = cardDateLong();
   const cardWho = cardTrack();
   const titleLine = [cardWho, cardWhen].filter(Boolean).join(' \u00b7 ');
-  const header = `<header><p class="eyebrow">Overlay Board \u00b7 race card</p><h1 style="font-size:30px;">Race Card${titleLine ? ' \u2014 ' + escHtml(titleLine) : ''}</h1><p class="tagline">Generated ${stamp}. ${srcLine} Scratched horses were excluded before computing.</p>${scratchLine}</header>`;
+  const header = `<header><p class="eyebrow">Handicap HR \u00b7 race card</p><h1 style="font-size:30px;">Race Card${titleLine ? ' \u2014 ' + escHtml(titleLine) : ''}</h1><p class="tagline">Generated ${stamp}. ${srcLine} Scratched horses were excluded before computing.</p>${scratchLine}</header>`;
   const picksBlock = grab('pickList')
     ? `<section><h2>Figure favourites</h2>${grab('pickList')}</section>` : '';
   const inner = picksBlock +
@@ -11093,7 +11093,7 @@ renderRows();
 
 ;window.__obMainLoaded=true;
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Grok HorseRacing v1.0 · released 3 December 2026 · build 2026-12-03-c</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Handicap HR v1.0 · released 3 December 2026 · build 2026-12-03-c</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
