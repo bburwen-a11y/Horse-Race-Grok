@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Handicap</title>
+<title>AI Handicap v1.1</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1421,7 +1421,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">AI Handicap · <span class="ver">v1.0</span> · December 2026</p>
+    <p class="eyebrow">AI Handicap · <span class="ver">v1.1</span> · December 2026</p>
     <h1><span class="flap">A</span><span class="flap">I</span> <span class="flap">H</span><span class="flap">a</span><span class="flap">n</span><span class="flap">d</span><span class="flap">i</span><span class="flap">c</span><span class="flap">a</span><span class="flap">p</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Three engines read the card; the board decides BET or PASS, and on every PASS it still names the strongest available horse.</p>
   </header>
@@ -4956,8 +4956,15 @@ function contenderSplit(rs){
       // Short list: one reason, the pool share, so the line says why plainly.
       if (!shortKeep.has(h)) why.push(`${rank}th choice of ${ranked.length} — outside the short list`);
     } else {
-      if (price >= 12) why.push(`${h.oddsStr} — priced out`);
-      if (rank > 5) why.push(`${rank}th choice of ${ranked.length}`);
+      // v1.1 (AI Handicap): cull harder. Pool and 12/20 both show that in
+      // ordinary fields the 6th+ choice and 12-1+ horses almost never become
+      // the right PASS pick; keeping them as "probables" dilutes the board.
+      // Short fields (after scratches) are stricter still — top 3 by price only.
+      const liveN = horses.length;
+      const priceCut = liveN <= 6 ? 8 : 10;
+      const rankCut = liveN <= 6 ? 3 : 4;
+      if (price >= priceCut) why.push(`${h.oddsStr} — priced out`);
+      if (rank > rankCut) why.push(`${rank}th choice of ${ranked.length}`);
     }
     if (why.length && paceLead && h === paceLead.h){
       out.contenders.push({h, why: [paceLead.why, why.join(', ')]});
@@ -10168,6 +10175,23 @@ function finalSelection(rs){
     // v5.21 (GP 12/5 R11 Time Passes): with no bet, when the board's #1 is the morning-line favourite but a rival beats it on both the
     // rank score and the for/against tally, the rival is the pick. Pool: those rivals won 32% (favourites 22%), both halves profitable.
     try { if (!upsetGate(rs)){ const rp = recordPlay(rs); if (rp) out = rp.h; } } catch(e){}
+    // v1.1 (AI Handicap / GP 12/20 R9 Tank): pace was display-only and the pick
+    // ignored it. In a short live field (<=6) with no win bet, if the projected
+    // uncontested / clear pace leader is within a small chance gap of the current
+    // pick, take the pace horse. Tank set and held; Indecisiveness was the ML fav.
+    try {
+      const lv = (rs.horses || []).filter(x => !isScratchedNow(rs, x));
+      if (lv.length <= 6 && out){
+        const pl = (typeof uncontestedLeader === 'function') ? uncontestedLeader(rs) : null;
+        const paceH = pl && pl.h ? pl.h : null;
+        if (paceH && paceH !== out && !isScratchedNow(rs, paceH)){
+          const ch = rscsChances(rs);
+          const cOut = ch.get(out) || 0, cPace = ch.get(paceH) || 0;
+          // accept pace horse if it is not far behind on chance (within 8 points)
+          if (cPace + 0.08 >= cOut) out = paceH;
+        }
+      }
+    } catch(e){}
     return out;
   } catch(e){ return null; } finally { __fsGuard = false; }
 }
