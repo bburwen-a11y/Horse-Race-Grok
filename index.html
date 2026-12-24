@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Handicap v1.1</title>
+<title>AI Handicap v1.3</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1421,7 +1421,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">AI Handicap · <span class="ver">v1.1</span> · December 2026</p>
+    <p class="eyebrow">AI Handicap · <span class="ver">v1.3</span> · December 2026</p>
     <h1><span class="flap">A</span><span class="flap">I</span> <span class="flap">H</span><span class="flap">a</span><span class="flap">n</span><span class="flap">d</span><span class="flap">i</span><span class="flap">c</span><span class="flap">a</span><span class="flap">p</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Three engines read the card; the board decides BET or PASS, and on every PASS it still names the strongest available horse.</p>
   </header>
@@ -4786,7 +4786,8 @@ function uncontestedLeader(rs){
   const field = ((rs && (rs.byMarket || rs.horses)) || []).filter(h => !h.scratched);
   const rated = field.map(h => ({h, r: paceRank(h), q: h.quirin}))
                      .filter(x => x.r != null).sort((a, b) => b.r - a.r);
-  if (rated.length < 4) return null;
+  // v1.2: short post-scratch fields still have a pace story (GP 12/20 R9 was 5).
+  if (rated.length < 2) return null;
   const speed = rated.filter(x => x.q >= 5);
   // A field where NOBODY carries a speed point is a field of zeros, and the
   // top of a list of equal zeros is whoever the array happened to hold first.
@@ -7627,7 +7628,8 @@ function paceProjection(rs){
   const rated = field.map(h => ({h, r: paceRank(h), q: h.quirin}))
                      .filter(x => x.r != null)
                      .sort((a, b) => b.r - a.r);
-  if (rated.length < 4) return null;
+  // v1.2: run pace in short fields too
+  if (rated.length < 2) return null;
 
   // Horses with genuine early speed: Quirin 5 or better.
   const speed = rated.filter(x => x.q >= 5);
@@ -10040,8 +10042,10 @@ function selectionSummaryHTML(rs){
   // 31.2% against 28.4% for the rank-score #1 in the later cards, 36.4% against 35.7% in the earlier ones)
   const __fp = figurePickOf(rs);
   // v4.82: with no bet, the named horse comes from finalSelection, the same source as the Race facts header and the tier line
+  // v1.2b (GP 12/20 R9): when finalSelection and racePlan disagree (Tank vs Indecisiveness),
+  // the named horse must follow finalSelection — that is where short-field speed edge lives.
   let __fs = null; try { __fs = finalSelection(rs); } catch(e){}
-  const sel = (pl && pl.win && pl.v && pl.v.h) ? pl.v.h : (xb.length ? xb[0].h : (__fs || __fp || (reviewed ? reviewed[0] : rf[0].h)));
+  const sel = __fs || ((pl && pl.win && pl.v && pl.v.h) ? pl.v.h : (xb.length ? xb[0].h : (__fp || (reviewed ? reviewed[0] : rf[0].h))));
   const pct = h => Math.round(100 * (ch.get(h) || 0));
   const top = rf[0];
   const v = m.get(sel) || {}; const fa = forAgainst(rs, sel);
@@ -10162,33 +10166,37 @@ function finalSelection(rs){
   if (__fsGuard) return null; __fsGuard = true;
   try {
     const pl = racePlan(rs), xb = extraBets(rs);
-    if (pl && pl.win && pl.v && pl.v.h) return pl.v.h;
-    if (xb.length) return xb[0].h;
     let out = null;
-    const cp = figurePickOf(rs); if (cp) out = cp;
-    else if (pl && pl.checkHeld) out = pl.checkHeld.h;
-    else { const rp = reviewedPick(rs); if (rp) out = rp.h; else { const rf = rankedField(rs, []); out = rf.length ? rf[0].h : null; } }
-    // v5.09 (GP 11/28 R5 Sister Slew, 4th on chance): with no bet, the pick is the board's chance #1. Pool: picks that were not
-    // chance #1 won 2 of 19; the chance #1 in the same races won 5 of 19 (both halves better).
-    if (out){ try { const ch = rscsChances(rs); const lv = (rs.horses || []).filter(x => !isScratchedNow(rs, x)); const t1 = lv.slice().sort((a, b) => (ch.get(b) || 0) - (ch.get(a) || 0))[0];
-      if (t1 && t1 !== out && (ch.get(t1) || 0) > (ch.get(out) || 0)) out = t1; } catch(e){} }
-    // v5.21 (GP 12/5 R11 Time Passes): with no bet, when the board's #1 is the morning-line favourite but a rival beats it on both the
-    // rank score and the for/against tally, the rival is the pick. Pool: those rivals won 32% (favourites 22%), both halves profitable.
-    try { if (!upsetGate(rs)){ const rp = recordPlay(rs); if (rp) out = rp.h; } } catch(e){}
-    // v1.1 (AI Handicap / GP 12/20 R9 Tank): pace was display-only and the pick
-    // ignored it. In a short live field (<=6) with no win bet, if the projected
-    // uncontested / clear pace leader is within a small chance gap of the current
-    // pick, take the pace horse. Tank set and held; Indecisiveness was the ML fav.
+    // Do not early-return on a BET: short-field speed edge must still be able to
+    // challenge a ML-favourite bet (GP 12/20 R9 Tank vs Indecisiveness).
+    if (pl && pl.win && pl.v && pl.v.h) out = pl.v.h;
+    else if (xb.length) out = xb[0].h;
+    else {
+      const cp = figurePickOf(rs); if (cp) out = cp;
+      else if (pl && pl.checkHeld) out = pl.checkHeld.h;
+      else { const rp = reviewedPick(rs); if (rp) out = rp.h; else { const rf = rankedField(rs, []); out = rf.length ? rf[0].h : null; } }
+      // v5.09: with no bet, the pick is the board's chance #1.
+      if (out){ try { const ch = rscsChances(rs); const lv = (rs.horses || []).filter(x => !isScratchedNow(rs, x)); const t1 = lv.slice().sort((a, b) => (ch.get(b) || 0) - (ch.get(a) || 0))[0];
+        if (t1 && t1 !== out && (ch.get(t1) || 0) > (ch.get(out) || 0)) out = t1; } catch(e){} }
+      // v5.21: record-play upset vs fragile ML favourite
+      try { if (!upsetGate(rs)){ const rp = recordPlay(rs); if (rp) out = rp.h; } } catch(e){}
+    }
+    // v1.2 (GP 12/20 R9 Tank): uncontestedLeader only fires on LONE SPEED, so a
+    // pressed duel (Tank vs Indecisiveness) never overrode the ML favourite.
+    // In short live fields, take the top paceRank horse when it is close on
+    // chance — not only when the lead is uncontested.
     try {
       const lv = (rs.horses || []).filter(x => !isScratchedNow(rs, x));
       if (lv.length <= 6 && out){
-        const pl = (typeof uncontestedLeader === 'function') ? uncontestedLeader(rs) : null;
-        const paceH = pl && pl.h ? pl.h : null;
+        const rated = lv.map(h => ({h, r: (typeof paceRank === 'function' ? paceRank(h) : null), q: h.quirin}))
+          .filter(x => x.r != null).sort((a, b) => b.r - a.r);
+        const paceH = rated.length ? rated[0].h : null;
         if (paceH && paceH !== out && !isScratchedNow(rs, paceH)){
           const ch = rscsChances(rs);
           const cOut = ch.get(out) || 0, cPace = ch.get(paceH) || 0;
-          // accept pace horse if it is not far behind on chance (within 8 points)
-          if (cPace + 0.08 >= cOut) out = paceH;
+          // within 12 chance points, or pace horse has clear speed edge (quirin >= 5 and higher than current pick)
+          const clearSpeed = (paceH.quirin || 0) >= 5 && (paceH.quirin || 0) > (out.quirin || 0);
+          if (cPace + 0.12 >= cOut || clearSpeed) out = paceH;
         }
       }
     } catch(e){}
