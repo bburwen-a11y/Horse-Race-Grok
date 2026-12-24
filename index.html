@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Handicap v2.3</title>
+<title>AI Handicap v2.5</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1422,7 +1422,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">AI Handicap · <span class="ver">v2.3</span> · December 2026</p>
+    <p class="eyebrow">AI Handicap · <span class="ver">v2.5</span> · December 2026</p>
     <h1><span class="flap">A</span><span class="flap">I</span> <span class="flap">H</span><span class="flap">a</span><span class="flap">n</span><span class="flap">d</span><span class="flap">i</span><span class="flap">c</span><span class="flap">a</span><span class="flap">p</span></h1>
     <p class="tagline">Upload a Brisnet file (.DRF, .csv or .zip) and the changes feed. Every race is scored from the horses left after scratches — past performances, pace, and surface — with a clear pick and wager line.</p>
   </header>
@@ -8798,11 +8798,81 @@ function extraBets(rs){
     try {
       const rt = String((live[0] || {}).ai3RaceType || '').toUpperCase();
       if (!__mswOnly && !tierH && !out.length && ['A', 'AO', 'N', 'NO', 'R'].includes(rt)){
-        const rp = reviewedPick(rs); const h = rp && rp.h;
-        if (h && (h.ppRaces || []).length && !readinessVeto(h) && h.decimalOdds != null && h.decimalOdds - 1 >= 2) out.push({type: 'ALLOWANCE', h, tal: (m.get(h) || {}).tally || 0});
+        // v2.4: post-scratch live ML leader when fav out; else reviewedPick.
+        // Avoid calling finalSelection here (recursion with racePlan/extraBets).
+        let h = null;
+        try {
+          const race = String(rs.race || '').trim();
+          const mlOf = x => {
+            if (x && x.decimalOdds != null && isFinite(x.decimalOdds)) return x.decimalOdds;
+            try { const v = parseOdds(x && x.mlOddsStr); return v != null ? v : 99; } catch(e){ return 99; }
+          };
+          const cardRows = (typeof rows !== 'undefined' && Array.isArray(rows))
+            ? rows.filter(r => String(r.race || '').trim() === race && r.horse) : (rs.horses || []);
+          const byMlCard = cardRows.slice().sort((a,b) => mlOf(a) - mlOf(b));
+          const favOut = byMlCard.slice(0, 2).some(x => x.scratched || isScratchedNow(rs, x));
+          if (favOut){
+            const byMlLive = live.slice().sort((a,b) => mlOf(a) - mlOf(b));
+            h = byMlLive[0] || null;
+          }
+        } catch(e){}
+        if (!h){ const rp = reviewedPick(rs); h = rp && rp.h; }
+        if (h && (h.ppRaces || []).length && !readinessVeto(h) && h.decimalOdds != null && h.decimalOdds - 1 >= 2)
+          out.push({type: 'ALLOWANCE', h, tal: (m.get(h) || {}).tally || 0});
       }
     } catch(e){}
-    // v4.76 (Robert, 12 Nov: "both engines resolve the no-bet races so a selection is worthy of a bet"): when AI(1) and AI(2) pick the SAME horse and both rate it strongly - the board's chance 35%+ and
+    
+    // v2.5: POST-SCRATCH win bet — original fav out, live ML leader with form (12/20 R9 Tank)
+    try {
+      if (!__mswOnly && !tierH && !out.length){
+        const race = String(rs.race || '').trim();
+        const mlOf = x => {
+          if (x && x.decimalOdds != null && isFinite(x.decimalOdds)) return x.decimalOdds;
+          try { const v = parseOdds(x && x.mlOddsStr); return v != null ? v : 99; } catch(e){ return 99; }
+        };
+        const cardRows = (typeof rows !== 'undefined' && Array.isArray(rows))
+          ? rows.filter(r => String(r.race || '').trim() === race && r.horse) : (rs.horses || []);
+        const byMlCard = cardRows.slice().sort((a,b) => mlOf(a) - mlOf(b));
+        const favOut = byMlCard.slice(0, 2).some(x => x.scratched || isScratchedNow(rs, x));
+        if (favOut && live.length >= 3 && live.length <= 8){
+          const byMlLive = live.slice().sort((a,b) => mlOf(a) - mlOf(b));
+          const h = byMlLive[0];
+          if (h && (h.ppRaces || []).length && !readinessVeto(h) && h.decimalOdds != null && h.decimalOdds - 1 >= 2)
+            out.push({type: 'POSTSCRATCH', h, tal: (m.get(h) || {}).tally || 0});
+        }
+      }
+    } catch(e){}
+    // v2.5: SHORT-FIELD win bet — 6 or fewer live, competitive form, ML 2-1+
+    try {
+      if (!__mswOnly && !tierH && !out.length && live.length >= 3 && live.length <= 7){
+        const mlOf = x => {
+          if (x && x.decimalOdds != null && isFinite(x.decimalOdds)) return x.decimalOdds;
+          try { const v = parseOdds(x && x.mlOddsStr); return v != null ? v : 99; } catch(e){ return 99; }
+        };
+        const byMlLive = live.slice().sort((a,b) => mlOf(a) - mlOf(b));
+        const h = byMlLive[0];
+        if (h && (h.ppRaces || []).length && !readinessVeto(h) && h.decimalOdds != null && h.decimalOdds - 1 >= 2){
+          const bestA3 = Math.max(...live.map(x => { try { const v = avg3Of(x); return v != null ? v : -999; } catch(e){ return -999; } }));
+          const a3 = avg3Of(h);
+          if (a3 == null || bestA3 < -998 || a3 >= bestA3 - 4)
+            out.push({type: 'SHORT', h, tal: (m.get(h) || {}).tally || 0});
+        }
+      }
+    } catch(e){}
+    // v2.5: OFF-TURF win bet — surface switch, early or presser with competitive figures
+    try {
+      if (!__mswOnly && !tierH && !out.length && rs.offTurf && live.length >= 3 && live.length <= 8){
+        const scored = live.map(h => {
+          let a3 = null; try { a3 = avg3Of(h); } catch(e){}
+          const early = (h.runStyle || '').toString().toUpperCase().startsWith('E') || (h.quirin || 0) >= 6;
+          return {h, a3: a3 != null ? a3 : -999, early};
+        }).sort((a,b) => (b.early ? 1 : 0) - (a.early ? 1 : 0) || b.a3 - a.a3);
+        const h = scored[0] && scored[0].h;
+        if (h && (h.ppRaces || []).length && !readinessVeto(h) && h.decimalOdds != null && h.decimalOdds - 1 >= 2)
+          out.push({type: 'OFFTURF', h, tal: (m.get(h) || {}).tally || 0});
+      }
+    } catch(e){}
+// v4.76 (Robert, 12 Nov: "both engines resolve the no-bet races so a selection is worthy of a bet"): when AI(1) and AI(2) pick the SAME horse and both rate it strongly - the board's chance 35%+ and
     // AI(2)'s share 65%+ - it is a win bet. In races the board passed, 48 such picks over 48 cards won 52% and returned $1.10 per $1 (halves $1.08 and $1.14).
     try {
       if (!tierH && !out.length && typeof ai2Ready === 'function' && ai2Ready()){
@@ -8833,7 +8903,7 @@ function extraBets(rs){
     // scratches, morning line 2-1 or longer, with one failed pre-bet check at most. A toss-up on its own does not hold it; the other
     // stand-alone holds (4+ against items, 4th or lower on chance, no raced rival) and the race and readiness vetoes still do.
     try {
-      if (!tierH && !kept.length && live.length >= 3 && live.length <= 6){
+      if (!tierH && !kept.length && live.length >= 3 && live.length <= 7){
         const h = finalSelection(rs);
         if (h && live.includes(h) && (h.ppRaces || []).length && !readinessVeto(h) && h.decimalOdds != null && h.decimalOdds >= 3){
           const c = preBetChecks(rs, h), f = (c && c.failed) || [];
@@ -9091,7 +9161,7 @@ function verdictOf0(rs){
       const bestA3 = Math.max(...live.map(x => { try { const v = avg3Of(x); return v != null ? v : -999; } catch(e){ return -999; } }));
       const a3 = avg3Of(betH);
       const formOK = a3 == null || bestA3 < -998 || a3 >= bestA3 - 4;
-      if ((n <= 6 || favOut) && (ml == null || ml >= 2) && formOK){
+      if ((n <= 7 || favOut) && (ml == null || ml >= 2) && formOK){
         return {tier: 'BET', h: betH, under: next(betH, 3),
           why: favOut
             ? `favourite scratched; live ML leader with competitive figures in a field of ${n}`
@@ -9908,12 +9978,22 @@ function priorityHTML(rs){
 // v4.50 (Robert, 5 Nov: "I see decision is 2 but what are they"): the number on the Decisions tab counts the races with a win bet,
 // not the first cards on the page. This strip names them and jumps to each card.
 function playRaces(raceSummaries){
-  // v4.51 (Robert, 5 Nov: "only win bets"): the Decisions number and the line under it count win bets only - a tier win bet or a figure-leader win bet. Exacta plays are not counted.
+  // v2.5: count tier win bets, extraBets, AND lean plays so the card shows multiple decisions
   const out = [];
   raceSummaries.forEach(rs => {
-    let pl = null, xb = []; try { pl = racePlan(rs); } catch(e){} try { xb = extraBets(rs); } catch(e){}
-    const win = !!(pl && pl.win), fig = !win && xb.length > 0;
-    if (win || fig) out.push({rs, kind: win ? 'win bet' : (xb[0].type === 'ALLOWANCE' ? 'allowance win bet' : xb[0].type === 'BOTH' ? 'both-engine win bet' : xb[0].type === 'CLEAR' ? 'clear-leader win bet' : xb[0].type === 'SHORT' ? 'short-field win bet' : 'figure-leader win bet')});
+    let pl = null, xb = [], ln = [];
+    try { pl = racePlan(rs); } catch(e){}
+    try { xb = extraBets(rs); } catch(e){}
+    try { ln = leanPlays(rs); } catch(e){}
+    const win = !!(pl && pl.win), fig = !win && xb.length > 0, lean = !win && !fig && ln.length > 0;
+    if (win || fig || lean){
+      let kind = 'win bet';
+      if (!win && fig){
+        const t = xb[0].type;
+        kind = t === 'ALLOWANCE' ? 'allowance win bet' : t === 'BOTH' ? 'both-engine win bet' : t === 'CLEAR' ? 'clear-leader win bet' : t === 'SHORT' ? 'short-field win bet' : t === 'POSTSCRATCH' ? 'post-scratch win bet' : t === 'OFFTURF' ? 'off-turf win bet' : 'figure-leader win bet';
+      } else if (lean) kind = 'lean win bet';
+      out.push({rs, kind});
+    }
   });
   return out;
 }
