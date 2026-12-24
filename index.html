@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Handicap v2.2</title>
+<title>AI Handicap v2.3</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1422,7 +1422,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">AI Handicap · <span class="ver">v2.2</span> · December 2026</p>
+    <p class="eyebrow">AI Handicap · <span class="ver">v2.3</span> · December 2026</p>
     <h1><span class="flap">A</span><span class="flap">I</span> <span class="flap">H</span><span class="flap">a</span><span class="flap">n</span><span class="flap">d</span><span class="flap">i</span><span class="flap">c</span><span class="flap">a</span><span class="flap">p</span></h1>
     <p class="tagline">Upload a Brisnet file (.DRF, .csv or .zip) and the changes feed. Every race is scored from the horses left after scratches — past performances, pace, and surface — with a clear pick and wager line.</p>
   </header>
@@ -9072,21 +9072,30 @@ function verdictOf0(rs){
   // existing gates lost money (60 bets, 18% winners, later half -56%) - not used.)
   const clean = top && !(top.dflags || []).length && !(top.fades || []).length;
   if (top && clean && n <= 8 && lvl !== 'red'){
-    // v2.1: more decisions — short live fields and post-scratch live leaders become
-    // conditional BET (ML 2-1+) instead of EXOTICS-only / silent PASS.
+    // v2.3: short field / fav-scratched BET uses LIVE ML leader (Tank), not rank top
+    // (Indecisiveness) — rankedField was still naming the chance favourite after scratches.
     try {
-      const ml = top.h.decimalOdds != null ? top.h.decimalOdds - 1 : null;
-      const allH = (rs.horses || []);
-      const byMlAll = allH.filter(x => x.decimalOdds != null).sort((a,b) => a.decimalOdds - b.decimalOdds);
-      const favOut = byMlAll[0] && isScratchedNow(rs, byMlAll[0]);
+      const race = String(rs.race || '').trim();
+      const mlOf = h => {
+        if (h && h.decimalOdds != null && isFinite(h.decimalOdds)) return h.decimalOdds;
+        try { const v = parseOdds(h && h.mlOddsStr); return v != null ? v : 99; } catch(e){ return 99; }
+      };
+      const cardRows = (typeof rows !== 'undefined' && Array.isArray(rows))
+        ? rows.filter(r => String(r.race || '').trim() === race && r.horse) : (rs.horses || []);
+      const byMlCard = cardRows.slice().sort((a,b) => mlOf(a) - mlOf(b));
+      const favOut = byMlCard.slice(0, 2).some(h => h.scratched || isScratchedNow(rs, h));
+      const byMlLive = live.slice().sort((a,b) => mlOf(a) - mlOf(b));
+      const liveLeader = byMlLive[0];
+      const betH = (favOut && liveLeader) ? liveLeader : top.h;
+      const ml = betH.decimalOdds != null ? betH.decimalOdds - 1 : null;
       const bestA3 = Math.max(...live.map(x => { try { const v = avg3Of(x); return v != null ? v : -999; } catch(e){ return -999; } }));
-      const a3 = avg3Of(top.h);
+      const a3 = avg3Of(betH);
       const formOK = a3 == null || bestA3 < -998 || a3 >= bestA3 - 4;
       if ((n <= 6 || favOut) && (ml == null || ml >= 2) && formOK){
-        return {tier: 'BET', h: top.h, under: rf.slice(1, 4).map(r => r.h),
+        return {tier: 'BET', h: betH, under: next(betH, 3),
           why: favOut
-            ? `favourite scratched; clean live top with competitive figures in a field of ${n}`
-            : `clean top-ranked horse with competitive figures in a short field of ${n}`};
+            ? `favourite scratched; live ML leader with competitive figures in a field of ${n}`
+            : `clean top with competitive figures in a short field of ${n}`};
       }
     } catch(e){}
     return {tier: 'EXOTICS', h: top.h, under: rf.slice(1, 4).map(r => r.h), why: `no figure favourite; top-ranked horse with no \u2b07 flag or \u2296 fade in a field of ${n}`};
@@ -10222,20 +10231,23 @@ function finalSelection(rs){
     // Indecisiveness (chance still 58/42 after the favs came out).
     let postScratchPick = null;
     try {
-      const allH = (rs.horses || []);
-      const live = allH.filter(x => !isScratchedNow(rs, x));
-      // Prefer morning-line decimalOdds; fall back to parsing mlOddsStr
+      // IMPORTANT: scratched horses are often already removed from rs.horses.
+      // Detect "favourite came out" from global rows (still has scratched flags),
+      // not from the live field alone — otherwise R9 never rebuilds and stays on Indecisiveness.
+      const race = String(rs.race || '').trim();
       const mlOf = h => {
-        if (h.decimalOdds != null && isFinite(h.decimalOdds)) return h.decimalOdds;
-        try { const v = parseOdds(h.mlOddsStr); return v != null ? v : 99; } catch(e){ return 99; }
+        if (h && h.decimalOdds != null && isFinite(h.decimalOdds)) return h.decimalOdds;
+        try { const v = parseOdds(h && h.mlOddsStr); return v != null ? v : 99; } catch(e){ return 99; }
       };
-      const byMlAll = allH.slice().sort((a,b) => mlOf(a) - mlOf(b));
-      // Fav or second-choice scratched (R9: Intellect + Judge Davis both out)
-      const top2Out = byMlAll.slice(0, 2).filter(h => isScratchedNow(rs, h));
-      const favOut = top2Out.length > 0;
+      const cardRows = (typeof rows !== 'undefined' && Array.isArray(rows))
+        ? rows.filter(r => String(r.race || '').trim() === race && r.horse)
+        : (rs.horses || []);
+      const byMlCard = cardRows.slice().sort((a,b) => mlOf(a) - mlOf(b));
+      const top2 = byMlCard.slice(0, 2);
+      const favOut = top2.some(h => h.scratched || isScratchedNow(rs, h));
+      const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x));
       if (favOut && live.length >= 3 && live.length <= 8){
         const byMlLive = live.slice().sort((a,b) => mlOf(a) - mlOf(b));
-        // Prefer early-style live leader with figures; else shortest live ML with figures
         const bestA3 = Math.max(...live.map(x => { try { const v = avg3Of(x); return v != null ? v : -999; } catch(e){ return -999; } }));
         let pick = null;
         for (const cand of byMlLive){
